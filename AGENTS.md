@@ -11,7 +11,7 @@ The person running the session can override anything here. Their live instructio
 The workspace is three separate git checkouts, arranged side by side:
 
 | Path | What it is | Its git repo and branch | Tracked by this repo? |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `.` (this repo) | Team infrastructure: agent instructions, setup, team code | `spephton/cv-research-infra`, `main` and feature branches | Yes |
 | `GPU-monitoring/` | **Symlink** to the person's own clone of Robi Rahman's repo | `SNFowler/GPU-monitoring` (the team's fork); upstream is `robirahman/GPU-monitoring` | No, gitignored |
 | `notebook/` | Clone of this repo's `notebook` branch: the team's Obsidian vault | `spephton/cv-research-infra`, `notebook` (an orphan branch: no shared history with `main`) | No, gitignored |
@@ -22,7 +22,7 @@ The consequences:
 - **Commit each change in the checkout it belongs to:**
 
   | Change | Where | How it reaches the team |
-  |---|---|---|
+  | --- | --- | --- |
   | Team infrastructure or team code | this repo | Branch, then pull request to `main` |
   | Robi's code or data | `GPU-monitoring/` | Branch, push to the fork (`origin`), pull request within the fork |
   | Notes, logs, decisions, meetings, context | `notebook/` | Commit and push straight to `notebook` (see [The notebook](#the-notebook)) |
@@ -64,7 +64,7 @@ The consequences:
 ### When something is wrong
 
 | Symptom | Fix |
-|---|---|
+| --- | --- |
 | `notebook/` missing | `scripts/setup.sh` |
 | `GPU-monitoring` missing or a broken link | `scripts/setup.sh /path/to/GPU-monitoring` (remove a broken link first with `rm GPU-monitoring`, which removes only the link) |
 | Notebook pull fails with uncommitted changes | Commit or stash them in `notebook/`, then pull again |
@@ -86,7 +86,7 @@ The consequences:
 The notebook is a single shared stream of notes that every branch of every repo can see. Use it for anything the team or the next agent will need: findings, records of work, decisions, meeting notes and background.
 
 | Folder | Contents | Who edits |
-|---|---|---|
+| --- | --- | --- |
 | `context/` | Stable background read at session start | Anyone; keep it short and current |
 | `log/` | One file per work session or finding | Author only |
 | `decisions/` | Decisions a named person ratified, in their exact words | Author only |
@@ -97,7 +97,7 @@ The notebook is a single shared stream of notes that every branch of every repo 
 
 ### Rules
 
-- **Human-only files end in `.human.md`.** You may read them. Never create, edit, rename, move or delete them, even when asked to tidy up. If one looks wrong, say so to the person.
+- **Human-only notes start with `human-`**, for example `notes/human-reading-list.md`. You may read them. Never create, edit, rename, move or delete them, even when asked to tidy up. If one looks wrong, say so to the person.
 - **Log every session.** Write `log/YYYY-MM-DD-HHMM-<author>-<slug>.md` from `templates/log-entry.md`, with the time in UTC. The author is the GitHub handle of the person who ran the session; see `context/team.md`.
 - **Never edit someone else's log entry or decision.** To correct or update one, write a new entry that links to it.
 - **Keep decisions and proposals apart.** `decisions/` holds only what a named person ratified, quoting their exact words with the date. Your recommendations go in the *Proposals* section of your log entry. A proposal does not become a decision by being repeated.
@@ -146,7 +146,6 @@ Velocity comes from not redoing work and not shipping mistakes. These defaults s
 These are hard limits. They hold even when a session runs with automatic approval.
 
 - **No cloud spend without an explicit go** from the person running the session. After any cloud run, tear down and read the verify-zero output (`GPU-monitoring/QUICKSTART.md` §3).
-- **Never touch a `.human.md` file** except to read it.
 - **Never send messages, emails or posts as a person.** Draft them instead.
 - **Never write secrets** into the notebook, a commit or a log.
 - **Never push to Robi's upstream repo.**
