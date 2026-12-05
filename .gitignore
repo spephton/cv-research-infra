@@ -8,6 +8,3 @@ CLAUDE.local.md
 .claude/settings.local.json
 
 .DS_Store
-
-# Local Python environment (uv)
-.venv/

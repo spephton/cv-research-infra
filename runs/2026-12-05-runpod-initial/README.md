@@ -13,7 +13,7 @@ RunPod exposes the NVML telemetry Robi's pipeline needs, and the paper's saved d
 | `pytorch_resnet_cifar10` | 60 | ok | 3 | 3 of 3 `ml_training` | 0.765 |
 | `nbody_sim`, 180 s | 187 | ok | 11 | 11 of 11 `other` | 0.016 |
 
-[verified] `tools/score_trace.py results/*.parquet`, re-run from this branch at 07:55. Per-window output is in `results/windows.csv`. Two traces are a smoke test, not evidence about detector accuracy.
+[verified] Scored with `interim_score_trace.py` in this folder, re-run from this branch at 07:54. It is an interim script: the team's scorer is Hannah's `tools/score_trace.py`, and these traces should be re-scored with it once her branch has merged. Per-window output is in `results/windows.csv`. Two traces are a smoke test, not evidence about detector accuracy.
 
 ## What was rented
 
@@ -57,7 +57,7 @@ Hannah's plan targets an A100 SXM4 with 40 GB or 80 GB. RunPod had no 40 GB stoc
 - [verified] **NVML works on RunPod Community cloud.** The launcher wrote 15 metric columns at 1 Hz, all populated except `fan_speed_pct`, which is -1 (no fan on an SXM module), and encoder and decoder utilisation, which are 0. Read from the parquets with pandas.
 - [verified] **DCGM basic fields work; profiling fields do not.** `dcgmi dmon -e 203,155,150` returns utilisation, power and temperature. `dcgmi profile --list` lists fields 1001 to 1014 as supported, and the Profiling module shows as loaded. But watching fields 1001 to 1008 fails with "Error setting watches. Result: -29: Unable to watch one or more of the requested fields because doing so requires the host engine to be running as root", with the host engine running as uid 0. See `remote-logs/dcgm-test6.log`. `GPU-monitoring/cloud_provider_notes.md` records the same behaviour on Vast.ai and lists RunPod as untested; this fills that gap for Community cloud. Secure cloud was not tested.
 - [verified] **Robi's pinned environment installs unchanged.** `requirements_v2.txt` (torch 2.5.1+cu121) installed in 91 s into a venv on the image's Python 3.11.10 and ran on a host reporting CUDA 13.1. `remote-logs/pip-freeze.txt` has the result.
-- [verified] **The scorer here matches Hannah's recorded result on Robi's reference traces.** On the two A100-SXM4-40GB traces in `GPU-monitoring/data/gcp/20260820/`, it gives 3 of 3 `ml_training` and 39 of 39 `other`, the figures in `notebook/workstreams/initial-gpu-run/journal.md` (06:35 entry). Her scorer was not on the remote, so `tools/score_trace.py` was written to the interface in her plan. The two have not been compared directly.
+- [verified] **The scorer here matches Hannah's recorded result on Robi's reference traces.** On the two A100-SXM4-40GB traces in `GPU-monitoring/data/gcp/20260820/`, it gives 3 of 3 `ml_training` and 39 of 39 `other`, the figures in `notebook/workstreams/initial-gpu-run/journal.md` (06:35 entry). Her scorer was not on the remote, so `interim_score_trace.py` was written to the interface in her plan. The two have not been compared directly. Stephen decided on 2026-12-05 to keep hers as the team's scorer, so the interim one lives in this folder, not in `tools/`.
 - [inferred] **Disk was not a constraint with a 40 GB container disk.** After the clone and install, 8.7 GB was used. Robi's `rebuttal_queue2.sh` notes a RunPod pod with only 9.2 GB free on its root overlay, so the disk size chosen at creation matters.
 
 ## Friction
@@ -95,8 +95,10 @@ Hannah's run had not happened when this was written. Proposed columns, to fill i
 
 ## Reproducing the scoring
 
-    uv venv --python 3.12 .venv
-    uv pip install --python .venv -r tools/requirements-score.txt
-    .venv/bin/python tools/score_trace.py runs/2026-12-05-runpod-initial/results/*.parquet
+This reproduces `results/windows.csv` with the interim scorer. Run it from the repo root:
 
-`tools/score_trace.py` reads Robi's repo from `GPU-monitoring/` in the repo root, or from `GPU_MONITORING_DIR`.
+    uv venv --python 3.12 .venv
+    uv pip install --python .venv -r runs/2026-12-05-runpod-initial/interim-requirements-score.txt
+    .venv/bin/python runs/2026-12-05-runpod-initial/interim_score_trace.py runs/2026-12-05-runpod-initial/results/*.parquet
+
+The script reads Robi's repo from `GPU-monitoring/` in the repo root, or from `GPU_MONITORING_DIR`. `.venv/` is not gitignored on this branch; the `.gitignore` entry comes with Hannah's branch.

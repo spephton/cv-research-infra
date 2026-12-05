@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Score single telemetry traces with the saved detector in Robi's GPU-monitoring repo.
 
-Written to the interface in notebook/workstreams/initial-gpu-run/PLAN.md (Task 1),
-because that workstream's own scorer was not on the remote on 2026-12-05.
+INTERIM. This produced results/windows.csv for the 2026-12-05 RunPod run and is
+kept here only as the provenance of that file. The team's scorer is
+tools/score_trace.py from the initial-gpu-run workstream (branch
+hannah-initial-gpu-run), which was not on the remote on 2026-12-05. This one was
+written to the interface in that workstream's PLAN.md (Task 1). Use the team's
+scorer for new work, and re-score these traces with it once it has merged.
 
-Usage: python tools/score_trace.py PATH... [--windows-csv OUT]
+Usage: python interim_score_trace.py PATH... [--windows-csv OUT]
 GPU_MONITORING_DIR overrides the default <repo>/GPU-monitoring.
 """
 from __future__ import annotations
@@ -19,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 GPU_MONITORING_DIR = Path(
-    os.environ.get("GPU_MONITORING_DIR", Path(__file__).resolve().parent.parent / "GPU-monitoring")
+    os.environ.get("GPU_MONITORING_DIR", Path(__file__).resolve().parents[2] / "GPU-monitoring")
 ).resolve()
 sys.path.insert(0, str(GPU_MONITORING_DIR))
 
