@@ -1,0 +1,11 @@
+# Local (CPU) environment for tools/score_trace.py.
+# Versions match GPU-monitoring/requirements_v2.txt, so the saved detector
+# (a pickled scikit-learn model) loads with the library version it was fitted with.
+pandas==2.3.3
+numpy==2.2.6
+scipy==1.15.3
+scikit-learn==1.7.2
+pyarrow==23.0.1
+joblib==1.5.3
+tabulate    # pandas DataFrame.to_markdown, for the CLI summary
+pytest

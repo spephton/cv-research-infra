@@ -8,3 +8,6 @@ CLAUDE.local.md
 .claude/settings.local.json
 
 .DS_Store
+
+# Local Python environment for tools/ (tools/requirements-score.txt)
+.venv/
