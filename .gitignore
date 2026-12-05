@@ -8,3 +8,19 @@ CLAUDE.local.md
 .claude/settings.local.json
 
 .DS_Store
+
+# Python and JS tooling
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+
+# Local development state
+.cvr-artifacts/
+.cvr-local-runs/
+cvr-dev.db
+
+# Pulumi stack settings hold the account ID and stay off this public repo
+infra/Pulumi.*.yaml
