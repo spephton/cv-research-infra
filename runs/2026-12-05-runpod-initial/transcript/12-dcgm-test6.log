@@ -1,0 +1,63 @@
+Started host engine version 3.3.9 using port number: 5555 
+ready_try=1
+--- discovery
+1 GPU found.
++--------+----------------------------------------------------------------------+
+| GPU ID | Device Information                                                   |
++--------+----------------------------------------------------------------------+
+| 0      | Name: NVIDIA A100-SXM4-80GB                                          |
+|        | PCI Bus ID: 00000000:4E:00.0                                         |
+|        | Device UUID: GPU-0c623932-11f7-949e-3105-70231194631c                |
++--------+----------------------------------------------------------------------+
+0 NvSwitches found.
++-----------+
+| Switch ID |
++-----------+
+--- basic fields 203,155,150
+#Entity   GPUTL             POWER             TMPTR        
+ID                           W                 C           
+GPU 0     0                 65.929            25           
+GPU 0     0                 59.892            25           
+GPU 0     0                 59.892            25           
+--- profiling fields 1001-1008
+#Entity   GRACT        SMACT        SMOCC        TENSO        DRAMA        FP64A        FP32A        FP16A        
+ID                                                                                                                
+Error setting watches. Result: -29: Unable to watch one or more of the requested fields because doing so requires the host engine to be running as root.
+
+--- profile list
++----------------+----------+------------------------------------------------------+
+| Group.Subgroup | Field ID | Field Tag                                            |
++----------------+----------+------------------------------------------------------+
+| A.1            | 1002     | sm_active                                            |
+| A.1            | 1003     | sm_occupancy                                         |
+| A.1            | 1004     | tensor_active                                        |
+| A.1            | 1006     | fp64_active                                          |
+| A.2            | 1008     | fp16_active                                          |
+| A.2            | 1013     | tensor_imma_active                                   |
+| A.2            | 1014     | tensor_hmma_active                                   |
+| A.3            | 1007     | fp32_active                                          |
+| B.0            | 1005     | dram_active                                          |
+| C.0            | 1009     | pcie_tx_bytes                                        |
+| C.0            | 1010     | pcie_rx_bytes                                        |
+| D.0            | 1001     | gr_engine_active                                     |
+| E.0            | 1011     | nvlink_tx_bytes                                      |
+| E.0            | 1012     | nvlink_rx_bytes                                      |
++----------------+----------+------------------------------------------------------+
+--- modules
++-----------+--------------------+--------------------------------------------------+
+| List Modules                                                                      |
+| Status: Success                                                                   |
++===========+====================+==================================================+
+| Module ID | Name               | State                                            |
++-----------+--------------------+--------------------------------------------------+
+| 0         | Core               | Loaded                                           |
+| 1         | NvSwitch           | Loaded                                           |
+| 2         | VGPU               | Not loaded                                       |
+| 3         | Introspection      | Not loaded                                       |
+| 4         | Health             | Not loaded                                       |
+| 5         | Policy             | Not loaded                                       |
+| 6         | Config             | Not loaded                                       |
+| 7         | Diag               | Not loaded                                       |
+| 8         | Profiling          | Loaded                                           |
+| 9         | SysMon             | Failed to load                                   |
++-----------+--------------------+--------------------------------------------------+

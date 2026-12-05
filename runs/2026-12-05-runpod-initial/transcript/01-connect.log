@@ -1,0 +1,34 @@
+Warning: Permanently added '[216.249.100.66]:20156' (ED25519) to the list of known hosts.
+Sat Dec  5 07:36:13 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 590.48.01              Driver Version: 590.48.01      CUDA Version: 13.1     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA A100-SXM4-80GB          On  |   00000000:4E:00.0 Off |                    0 |
+| N/A   25C    P0             59W /  400W |       0MiB /  81920MiB |      0%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+GPU 0: NVIDIA A100-SXM4-80GB (UUID: GPU-0c623932-11f7-949e-3105-70231194631c)
+Python 3.11.10
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          40G   16M   40G   1% /
+overlay          40G   16M   40G   1% /
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+NAME="Ubuntu"
+256
+               total        used        free      shared  buff/cache   available
+Mem:            2015          81         926           0        1007        1910
+/usr/bin/git
+POD=
+0

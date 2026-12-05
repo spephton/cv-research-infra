@@ -1,0 +1,54 @@
+start=07:44:27Z
+2026-12-05 07:44:27,609 [spar.telemetry] INFO: Telemetry started (gpu=NVIDIA A100-SXM4-80GB, interval=1.0s, dcgm=disabled, label=pytorch_resnet_cifar10, run=0f51f320ece0)
+Training resnet18 on cifar10
+  Device: cuda
+  Epochs: 10, Batch size: 512, LR: 0.01
+  AMP: False
+Files already downloaded and verified
+  Epoch 1/10: loss=1.7130, acc=36.4%, time=5.4s
+  Epoch 2/10: loss=1.2299, acc=55.2%, time=5.0s
+  Epoch 3/10: loss=0.9944, acc=64.3%, time=4.9s
+  Epoch 4/10: loss=0.8026, acc=71.7%, time=4.9s
+  Epoch 5/10: loss=0.6336, acc=77.7%, time=4.9s
+  Epoch 6/10: loss=0.4615, acc=84.3%, time=5.0s
+  Epoch 7/10: loss=0.2938, acc=90.6%, time=5.0s
+  Epoch 8/10: loss=0.1682, acc=95.0%, time=4.9s
+  Epoch 9/10: loss=0.0698, acc=98.4%, time=4.9s
+  Epoch 10/10: loss=0.0310, acc=99.5%, time=4.9s
+Training complete. Total wall time: 49.9s
+2026-12-05 07:45:27,585 [spar.telemetry] INFO: Telemetry stopped. 60 samples collected.
+2026-12-05 07:45:27,626 [spar.telemetry] INFO: Saved 60 rows to /root/GPU-monitoring/data/runpod-initial-20261205/pytorch_resnet_cifar10_NVIDIA_A100_SXM4_80GB_0f51f320_20261205_074427.parquet
+2026-12-05 07:45:27,634 [scripts.run_health] INFO: Run health: ok (span 59s, GPU busy in 85.0% of 60 samples)
+============================================================
+SPAR Workload Run
+============================================================
+  Workload:    pytorch_resnet_cifar10
+  Command:     /root/venv/bin/python /root/GPU-monitoring/workloads/pytorch_training.py --model resnet18 --dataset cifar10 --epochs 10 --batch-size 512
+  GPU:         NVIDIA A100-SXM4-80GB (index 0)
+  Run ID:      0f51f320ece0
+  Output:      /root/GPU-monitoring/data/runpod-initial-20261205/pytorch_resnet_cifar10_NVIDIA_A100_SXM4_80GB_0f51f320_20261205_074427.parquet
+  Interval:    1.0s
+  DCGM:        disabled
+  Checkpoint:  every 300s -> /root/GPU-monitoring/data/runpod-initial-20261205/pytorch_resnet_cifar10_NVIDIA_A100_SXM4_80GB_0f51f320_20261205_074427.parquet.partial
+  Timeout:     900s
+  NCU (Tier3): no
+============================================================
+
+Collecting pre-workload baseline (2s)...
+
+Launching workload: /root/venv/bin/python /root/GPU-monitoring/workloads/pytorch_training.py --model resnet18 --dataset cifar10 --epochs 10 --batch-size 512
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=56.0s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 60
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/GPU-monitoring/data/runpod-initial-20261205/pytorch_resnet_cifar10_NVIDIA_A100_SXM4_80GB_0f51f320_20261205_074427.parquet
+============================================================
+exit=0
+end=07:45:27Z

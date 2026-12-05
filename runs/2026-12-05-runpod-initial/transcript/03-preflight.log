@@ -1,0 +1,18 @@
+2.5.1+cu121 True NVIDIA A100-SXM4-80GB
+True
+GPU: NVIDIA A100-SXM4-80GB
+Utilization: gpu=10% mem=0%
+Memory: used=767 MB total=81920 MB
+Power: 69.9 W
+Temp: 26 C
+Extracting data/cifar10/cifar-10-python.tar.gz to data/cifar10
+cifar ok
+116:  nbody_sim                      Gravitational N-body simulation (compute-bound), 4096 bodies, 600s
+117:  nbody_sim_standalone           N-body gravitational simulation, 16K particles, FP32 (standalone)
+119:  pytorch_resnet_cifar10         ResNet-18 training on CIFAR-10, 10 epochs, FP32
+120:  pytorch_resnet_cifar10_amp     ResNet-18 training on CIFAR-10, 10 epochs, mixed precision (AMP)
+workloads/adversarial_advanced.py:57:    dataset = torchvision.datasets.CIFAR10(
+workloads/adversarial_advanced.py:58:        root="data/cifar10", train=True, download=True, transform=transform
+workloads/adversarial_composite.py:98:    dataset = torchvision.datasets.CIFAR10(
+workloads/adversarial_composite.py:99:        root="./data/cifar10", train=True, download=True, transform=transform
+workloads/adversarial_ddp.py:52:    dataset = torchvision.datasets.CIFAR10(

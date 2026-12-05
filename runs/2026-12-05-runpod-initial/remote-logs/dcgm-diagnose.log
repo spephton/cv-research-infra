@@ -1,0 +1,12 @@
+1689 nv-hostengine -d
+1733 bash -c (pgrep -af nv-hostengine; echo "--- log"; tail -25 /var/log/nv-hostengine.log 2>&1 | cut -c1-260; echo "--- foreground attempt"; pkill nv-hostengine; timeout 12 nv-hostengine -n --log-level ERROR 2>&1 | tail -15 | cut -c1-260; echo fg_exit=$?) > ~/run-logs/dcgm-diagnose.log 2>&1; cat ~/run-logs/dcgm-diagnose.log
+1734 bash -c (pgrep -af nv-hostengine; echo "--- log"; tail -25 /var/log/nv-hostengine.log 2>&1 | cut -c1-260; echo "--- foreground attempt"; pkill nv-hostengine; timeout 12 nv-hostengine -n --log-level ERROR 2>&1 | tail -15 | cut -c1-260; echo fg_exit=$?) > ~/run-logs/dcgm-diagnose.log 2>&1; cat ~/run-logs/dcgm-diagnose.log
+--- log
+﻿2026-12-05 07:46:32.157 ERROR [1689:1689] [[NvSwitch]] Could not load NSCQ. dlwrap_attach ret: Can not access a needed shared library (-79): If this system has NvSwitches, please ensure that the package libnvidia-nscq is installed on your system and that th
+2026-12-05 07:46:32.157 ERROR [1689:1689] [[NvSwitch]] AttachToNscq() returned -25 [/workspaces/dcgm-rel_dcgm_3_3-postmerge/modules/nvswitch/DcgmNvSwitchManager.cpp:632] [DcgmNs::DcgmNvSwitchManager::Init]
+2026-12-05 07:46:32.157 ERROR [1689:1689] [[NvSwitch]] Could not initialize switch manager. Ret: DCGM library could not be found [/workspaces/dcgm-rel_dcgm_3_3-postmerge/modules/nvswitch/DcgmModuleNvSwitch.cpp:34] [DcgmNs::DcgmModuleNvSwitch::DcgmModuleNvSwitc
+2026-12-05 07:46:32.157 ERROR [1689:1695] [[NvSwitch]] Not attached to NvSwitches. Aborting [/workspaces/dcgm-rel_dcgm_3_3-postmerge/modules/nvswitch/DcgmNvSwitchManager.cpp:975] [DcgmNs::DcgmNvSwitchManager::ReadNvSwitchStatusAllSwitches]
+2026-12-05 07:47:02.157 ERROR [1689:1695] [[NvSwitch]] Not attached to NvSwitches. Aborting [/workspaces/dcgm-rel_dcgm_3_3-postmerge/modules/nvswitch/DcgmNvSwitchManager.cpp:975] [DcgmNs::DcgmNvSwitchManager::ReadNvSwitchStatusAllSwitches]
+--- foreground attempt
+Started host engine version 3.3.9 using port number: 5555 
+fg_exit=0

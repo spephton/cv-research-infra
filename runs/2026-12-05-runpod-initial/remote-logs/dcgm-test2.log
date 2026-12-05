@@ -1,0 +1,14 @@
+ready_after=20s
+Error: unable to establish a connection to the specified host: localhost
+Error: Unable to connect to host engine. Host engine connection invalid/disconnected.
+--- basic fields (util 203, power 155, temp 150)
+--- profiling fields 1001-1008
+Error: unable to establish a connection to the specified host: localhost
+Error: Unable to connect to host engine. Host engine connection invalid/disconnected.
+--- profile list
+Error: unable to establish a connection to the specified host: localhost
+Error: Unable to connect to host engine. Host engine connection invalid/disconnected.
+--- modules
+Error: unable to establish a connection to the specified host: localhost
+Error: Unable to connect to host engine.
+uid=0
