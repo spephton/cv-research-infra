@@ -1,0 +1,22 @@
+Unpacking datacenter-gpu-manager (1:3.3.9) ...
+Setting up datacenter-gpu-manager (1:3.3.9) ...
+install_exit=0
+/usr/bin/dcgmi
+/usr/bin/nv-hostengine
+end=07:46:27Z
+hostengine_exit=0
+Error: unable to establish a connection to the specified host: localhost
+Error: Unable to connect to host engine. Host engine connection invalid/disconnected.
+--- basic fields (util 203, power 155, temp 150)
+Error: unable to establish a connection to the specified host: localhost
+Error: Unable to connect to host engine. Host engine connection invalid/disconnected.
+--- profiling fields 1001-1008
+Error: unable to establish a connection to the specified host: localhost
+Error: Unable to connect to host engine. Host engine connection invalid/disconnected.
+--- profile list
+Error: unable to establish a connection to the specified host: localhost
+Error: Unable to connect to host engine. Host engine connection invalid/disconnected.
+--- modules
+Error: unable to establish a connection to the specified host: localhost
+Error: Unable to connect to host engine.
+0

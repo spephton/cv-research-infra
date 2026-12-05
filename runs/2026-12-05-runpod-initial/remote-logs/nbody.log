@@ -1,0 +1,47 @@
+start=07:40:56Z
+2026-12-05 07:40:58,352 [spar.telemetry] INFO: Telemetry started (gpu=NVIDIA A100-SXM4-80GB, interval=1.0s, dcgm=disabled, label=nbody_sim, run=5f686837eb31)
+Scientific HPC workload: nbody
+  Device: cuda
+  N-body simulation: 4096 bodies, 180s
+  Step 17393: 30.0s elapsed
+  Step 34835: 60.0s elapsed
+  Step 52278: 90.0s elapsed
+  Step 69721: 120.0s elapsed
+  Step 87163: 150.0s elapsed
+N-body complete. Steps: 104553, Wall time: 180.0s
+2026-12-05 07:44:04,940 [spar.telemetry] INFO: Telemetry stopped. 187 samples collected.
+2026-12-05 07:44:04,982 [spar.telemetry] INFO: Saved 187 rows to /root/GPU-monitoring/data/runpod-initial-20261205/nbody_sim_NVIDIA_A100_SXM4_80GB_5f686837_20261205_074058.parquet
+2026-12-05 07:44:04,991 [scripts.run_health] INFO: Run health: ok (span 186s of 180s requested, GPU busy in 95.7% of 187 samples)
+============================================================
+SPAR Workload Run
+============================================================
+  Workload:    nbody_sim
+  Command:     /root/venv/bin/python workloads/scientific_hpc.py --workload nbody --duration 180 --n-bodies 4096
+  GPU:         NVIDIA A100-SXM4-80GB (index 0)
+  Run ID:      5f686837eb31
+  Output:      /root/GPU-monitoring/data/runpod-initial-20261205/nbody_sim_NVIDIA_A100_SXM4_80GB_5f686837_20261205_074058.parquet
+  Interval:    1.0s
+  DCGM:        disabled
+  Checkpoint:  every 300s -> /root/GPU-monitoring/data/runpod-initial-20261205/nbody_sim_NVIDIA_A100_SXM4_80GB_5f686837_20261205_074058.parquet.partial
+  Timeout:     240s
+  NCU (Tier3): no
+============================================================
+
+Collecting pre-workload baseline (2s)...
+
+Launching workload: /root/venv/bin/python workloads/scientific_hpc.py --workload nbody --duration 180 --n-bodies 4096
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=182.6s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 187
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/GPU-monitoring/data/runpod-initial-20261205/nbody_sim_NVIDIA_A100_SXM4_80GB_5f686837_20261205_074058.parquet
+============================================================
+exit=0
+end=07:44:05Z
