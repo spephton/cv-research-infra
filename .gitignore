@@ -24,3 +24,6 @@ cvr-dev.db
 
 # Pulumi stack settings hold the account ID and stay off this public repo
 infra/Pulumi.*.yaml
+
+# Deployment identity (account ID) stays off this public repo
+infra/.env
