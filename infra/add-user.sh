@@ -8,7 +8,7 @@ user="${1:?usage: add-user.sh <username>}"
 pool="$(./cvr-infra.sh output user_pool_id)"
 set -a; . ./.env; set +a
 export AWS_PROFILE AWS_REGION AWS_DEFAULT_REGION="$AWS_REGION"
-password="$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 20)aA1!"
+password="$(openssl rand -hex 12)aA1!"
 aws cognito-idp admin-create-user --user-pool-id "$pool" --username "$user" \
   --temporary-password "$password" --message-action SUPPRESS >/dev/null
 security add-generic-password -U -s cvr-signin -a "$user" -w "$password"
