@@ -35,7 +35,7 @@ def make_orchestrator(settings: Settings) -> Orchestrator:
     if settings.orchestrator == "sky":
         from .orchestrator.sky import SkyOrchestrator
 
-        return SkyOrchestrator()
+        return SkyOrchestrator(autodown_minutes=settings.sky_autodown_minutes)
     if settings.orchestrator == "local":
         from .orchestrator.local import LocalOrchestrator
 

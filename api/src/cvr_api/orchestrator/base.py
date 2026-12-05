@@ -46,11 +46,14 @@ class Orchestrator(Protocol):
 
     def poll(self, cluster: str, launch_ref: str | None) -> RunStatus: ...
 
-    def teardown(self, cluster: str) -> None:
-        """Ask for the machine to be destroyed. Safe to call repeatedly."""
+    def teardown(self, cluster: str, launch_ref: str | None = None) -> None:
+        """Ask for the machine, and any launch still in flight, to be destroyed.
+
+        Safe to call repeatedly.
+        """
         ...
 
-    def exists(self, cluster: str) -> bool:
+    def exists(self, cluster: str, launch_ref: str | None = None) -> bool:
         """Whether the machine, or any trace of it that could cost money, still exists."""
         ...
 

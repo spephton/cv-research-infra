@@ -49,7 +49,7 @@ class LocalOrchestrator:
             return RunStatus(Phase.SUCCEEDED)
         return RunStatus(Phase.FAILED, f"exit code {code}")
 
-    def teardown(self, cluster: str) -> None:
+    def teardown(self, cluster: str, launch_ref: str | None = None) -> None:
         proc = self._procs.pop(cluster, None)
         if proc is not None and proc.poll() is None:
             with contextlib.suppress(ProcessLookupError):
@@ -60,7 +60,7 @@ class LocalOrchestrator:
                 os.killpg(proc.pid, signal.SIGKILL)
         shutil.rmtree(self._dir(cluster), ignore_errors=True)
 
-    def exists(self, cluster: str) -> bool:
+    def exists(self, cluster: str, launch_ref: str | None = None) -> bool:
         return cluster in self._procs or self._dir(cluster).exists()
 
     def logs(self, cluster: str, tail: int) -> str:

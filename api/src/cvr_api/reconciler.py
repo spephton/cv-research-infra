@@ -125,12 +125,12 @@ class Reconciler:
         requested = as_utc(job.teardown_requested_at)
         if requested is None or (now - requested).total_seconds() > TEARDOWN_RETRY_SECONDS:
             try:
-                self.orchestrator.teardown(job.cluster)
+                self.orchestrator.teardown(job.cluster, job.launch_ref)
             except Exception as exc:
                 add_event(job, "teardown_error", str(exc)[:500])
                 log.exception("teardown failed for %s", job.id)
             job.teardown_requested_at = now
-        if not self.orchestrator.exists(job.cluster):
+        if not self.orchestrator.exists(job.cluster, job.launch_ref):
             job.state = job.outcome or "failed"
             job.torn_down_at = utcnow()
             add_event(job, "torn_down", "machine confirmed gone")

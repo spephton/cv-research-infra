@@ -44,12 +44,12 @@ class ScriptedOrchestrator:
     def poll(self, cluster: str, launch_ref: str | None) -> RunStatus:
         return self.status
 
-    def teardown(self, cluster: str) -> None:
+    def teardown(self, cluster: str, launch_ref: str | None = None) -> None:
         self.teardowns.append(cluster)
         if self.teardown_works:
             self.alive.discard(cluster)
 
-    def exists(self, cluster: str) -> bool:
+    def exists(self, cluster: str, launch_ref: str | None = None) -> bool:
         return cluster in self.alive
 
     def logs(self, cluster: str, tail: int) -> str:

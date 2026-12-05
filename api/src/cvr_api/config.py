@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     max_runtime_cap_seconds: int = 24 * 3600
     reconcile_interval_seconds: float = 10.0
     run_reconciler: bool = True
+    sky_autodown_minutes: int = 0
     local_orchestrator_dir: Path = Path("./.cvr-local-runs")
 
     # Artifact storage: an S3 bucket, or a local directory when no bucket is set.
