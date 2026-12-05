@@ -42,9 +42,12 @@ def _read_trace(path: Path) -> pd.DataFrame:
     with open(path, "rb") as f:
         if f.read(len(LFS_POINTER_PREFIX)) == LFS_POINTER_PREFIX:
             try:
-                rel = path.resolve().relative_to(GPU_MONITORING)
+                rel = path.resolve().relative_to(Path(GPU_MONITORING).resolve())
             except ValueError:
-                rel = path
+                raise ValueError(
+                    f"{path} is a Git LFS pointer, not a telemetry file. It was probably "
+                    f"copied from a checkout that skipped LFS downloads "
+                    f"(GIT_LFS_SKIP_SMUDGE=1); copy the real file instead.") from None
             raise ValueError(
                 f"{path} is a Git LFS pointer, not a telemetry file. Download it by "
                 f'running, inside {GPU_MONITORING}: git lfs pull --include "{rel}"')
@@ -56,6 +59,21 @@ def _read_trace(path: Path) -> pd.DataFrame:
     df["run_id"] = df["run_id"].fillna(path.stem) if "run_id" in df else path.stem
     df["threeway_label"] = df["workload_label"].map(threeway_label)
     return df
+
+
+def _identity(df: pd.DataFrame, path: Path) -> dict:
+    """run_id, labels and GPU of a trace, from its first row or, for a trace
+    with no rows, from its filename."""
+    from classifier.data_sources import filename_workload_label
+    from classifier.workload_labels import threeway_label
+
+    if len(df):
+        first = df.iloc[0]
+        return {"run_id": first["run_id"], "workload_label": first["workload_label"],
+                "gpu_name": first.get("gpu_name", ""), "expected": first["threeway_label"]}
+    label = filename_workload_label(path)
+    return {"run_id": path.stem, "workload_label": label, "gpu_name": "",
+            "expected": threeway_label(label)}
 
 
 def score_traces(paths: list[Path]) -> pd.DataFrame:
@@ -81,21 +99,15 @@ def score_traces(paths: list[Path]) -> pd.DataFrame:
             win["p_train"] = clf.predict_proba(X)[:, classes.index("ml_training")]
             frames.append(win[WINDOW_COLS])
         else:
-            frames.append(pd.DataFrame([{
-                "run_id": df["run_id"].iloc[0],
-                "workload_label": df["workload_label"].iloc[0],
-                "gpu_name": df["gpu_name"].iloc[0] if "gpu_name" in df else "",
-                "window_start": np.nan,
-                "expected": df["threeway_label"].iloc[0],
-                "predicted": None,
-                "p_train": np.nan,
-            }]))
+            frames.append(pd.DataFrame([{**_identity(df, path), "window_start": np.nan,
+                                         "predicted": None, "p_train": np.nan}]))
     return pd.concat(frames, ignore_index=True)
 
 
 def summarize(windows: pd.DataFrame) -> pd.DataFrame:
     """One row per run: how many windows, the share predicted as each class,
-    and the majority prediction (null when the run has no windows)."""
+    and the majority prediction: null when the run has no windows, "tie" when
+    the two most common predictions are equally common."""
     rows = []
     keys = ["run_id", "workload_label", "gpu_name", "expected"]
     for key, g in windows.groupby(keys, sort=False, dropna=False):
@@ -104,7 +116,13 @@ def summarize(windows: pd.DataFrame) -> pd.DataFrame:
         row = dict(zip(keys, key), n_windows=n)
         for c in CLASSES:
             row[f"frac_{c}"] = round(float((pred == c).mean()), 3) if n else np.nan
-        row["majority"] = pred.value_counts().idxmax() if n else None
+        counts = pred.value_counts()
+        if not n:
+            row["majority"] = None
+        elif len(counts) > 1 and counts.iloc[0] == counts.iloc[1]:
+            row["majority"] = "tie"
+        else:
+            row["majority"] = counts.index[0]
         rows.append(row)
     return pd.DataFrame(rows)
 

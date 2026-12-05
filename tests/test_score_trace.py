@@ -19,6 +19,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
 
+import score_trace  # noqa: E402
 from score_trace import score_traces, summarize  # noqa: E402
 
 REF = REPO / "GPU-monitoring" / "data" / "gcp" / "20260820"
@@ -61,10 +62,45 @@ def test_trace_shorter_than_one_window_still_gets_one_window(tmp_path):
     assert run["n_windows"] == 1
 
 
-def test_lfs_pointer_is_rejected_with_pull_hint(tmp_path):
-    pointer = tmp_path / "nbody_sim_pointer.parquet"
-    pointer.write_text("version https://git-lfs.github.com/spec/v1\noid sha256:abc\nsize 1\n")
+POINTER_TEXT = "version https://git-lfs.github.com/spec/v1\noid sha256:abc\nsize 1\n"
+
+
+def test_lfs_pointer_inside_gpu_monitoring_gets_pull_hint(tmp_path, monkeypatch):
+    monkeypatch.setattr(score_trace, "GPU_MONITORING", tmp_path)
+    pointer = tmp_path / "data" / "nbody_sim_pointer.parquet"
+    pointer.parent.mkdir()
+    pointer.write_text(POINTER_TEXT)
     with pytest.raises(ValueError) as err:
         score_traces([pointer])
     assert "LFS pointer" in str(err.value)
-    assert "git lfs pull" in str(err.value)
+    assert 'git lfs pull --include "data/nbody_sim_pointer.parquet"' in str(err.value)
+
+
+def test_lfs_pointer_copied_from_elsewhere_is_not_told_to_pull_in_gpu_monitoring(tmp_path, monkeypatch):
+    # e.g. `scp data/*.parquet` from an instance clone made with GIT_LFS_SKIP_SMUDGE=1
+    monkeypatch.setattr(score_trace, "GPU_MONITORING", tmp_path / "GPU-monitoring")
+    pointer = tmp_path / "results" / "nbody_sim_pointer.parquet"
+    pointer.parent.mkdir()
+    pointer.write_text(POINTER_TEXT)
+    with pytest.raises(ValueError) as err:
+        score_traces([pointer])
+    assert "LFS pointer" in str(err.value)
+    assert "skipped" in str(err.value)
+    assert "--include" not in str(err.value)
+
+
+def test_empty_trace_reports_zero_windows(tmp_path):
+    # A launcher run that died before its first sample can still save a file.
+    empty = tmp_path / NBODY.name
+    pd.read_parquet(NBODY).head(0).to_parquet(empty)
+    run = one_run([empty])
+    assert run["n_windows"] == 0
+    assert pd.isna(run["majority"])
+
+
+def test_even_split_reports_tie_whatever_the_window_order():
+    base = {"run_id": "r", "workload_label": "w", "gpu_name": "g", "expected": "ml_training"}
+    for order in (["ml_training", "ml_training", "other", "other"],
+                  ["other", "other", "ml_training", "ml_training"]):
+        windows = pd.DataFrame([{**base, "predicted": p} for p in order])
+        assert summarize(windows).iloc[0]["majority"] == "tie"
