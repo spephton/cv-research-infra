@@ -8,7 +8,7 @@ The team's research infrastructure, building on Robi Rahman's GPU-monitoring wor
     cd cv-research-infra
     scripts/setup.sh /path/to/your/GPU-monitoring
 
-The script clones the team notebook (the `notebook` branch) into `notebook/` and links your clone of Robi's repo as `GPU-monitoring`. Both are gitignored here. If you don't have a clone of Robi's repo yet, the script prints the command to make one.
+The script clones the team notebook (the private `spephton/cv-research-notebook` repo; ask spephton for access) into `notebook/` and links your clone of Robi's repo as `GPU-monitoring`. Both are gitignored here. If you don't have a clone of Robi's repo yet, the script prints the command to make one.
 
 Open `notebook/` in Obsidian with **Open folder as vault**.
 

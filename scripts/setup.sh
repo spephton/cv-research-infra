@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Set up, or check, a working copy of cv-research-infra.
 #
-#   notebook/        clone of this repo's `notebook` branch (the team's Obsidian vault)
+#   notebook/        clone of the private spephton/cv-research-notebook repo (the team's Obsidian vault)
 #   GPU-monitoring   symlink to your clone of Robi's repo
 #
 # Usage: scripts/setup.sh [path-to-your-GPU-monitoring-clone]
@@ -12,14 +12,25 @@ set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
-remote_url="$(git remote get-url origin)"
+notebook_url="https://github.com/spephton/cv-research-notebook.git"
 fork_url="https://github.com/SNFowler/GPU-monitoring.git"
 status=0
 
-# 1. The notebook: a single-branch clone of `notebook`, so it holds notes only.
-if [ -d notebook/.git ]; then
+# 1. The notebook: a clone of its own private repo, so notes stay out of this public one.
+if [ -d notebook/.git ] && [ "$(git -C notebook remote get-url origin)" != "$notebook_url" ]; then
+  cat >&2 <<EOF
+notebook/        points at the old notebook branch, which moved to a private repo.
+                 Accept the GitHub invite to spephton/cv-research-notebook, then run:
+                   git -C notebook remote set-url origin $notebook_url
+                   git -C notebook config remote.origin.fetch '+refs/heads/main:refs/remotes/origin/main'
+                   git -C notebook fetch origin
+                   git -C notebook branch -m notebook main
+                   git -C notebook branch -u origin/main
+EOF
+  status=1
+elif [ -d notebook/.git ]; then
   if git -C notebook pull --rebase --quiet; then
-    echo "notebook/        up to date with origin/notebook"
+    echo "notebook/        up to date with origin/main"
   else
     echo "notebook/        pull failed. Check 'git -C notebook status' (uncommitted changes or a conflict)." >&2
     status=1
@@ -28,7 +39,7 @@ elif [ -e notebook ]; then
   echo "notebook/        exists but is not a git checkout; leaving it alone." >&2
   status=1
 else
-  git clone --quiet --branch notebook --single-branch "$remote_url" notebook
+  git clone --quiet "$notebook_url" notebook
   echo "notebook/        cloned. In Obsidian, use 'Open folder as vault' on $root/notebook"
 fi
 
