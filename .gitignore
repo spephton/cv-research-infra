@@ -1,1 +1,10 @@
 GPU-monitoring
+
+# The notebook is a separate checkout of the `notebook` branch (scripts/setup.sh).
+/notebook/
+
+# Personal agent settings
+CLAUDE.local.md
+.claude/settings.local.json
+
+.DS_Store
