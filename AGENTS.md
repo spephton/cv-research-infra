@@ -14,7 +14,7 @@ The workspace is three separate git checkouts, arranged side by side:
 | --- | --- | --- | --- |
 | `.` (this repo) | Team infrastructure: agent instructions, setup, team code | `spephton/cv-research-infra`, `main` and feature branches | Yes |
 | `GPU-monitoring/` | **Symlink** to the person's own clone of Robi Rahman's repo | `SNFowler/GPU-monitoring` (the team's fork); upstream is `robirahman/GPU-monitoring` | No, gitignored |
-| `notebook/` | Clone of this repo's `notebook` branch: the team's Obsidian vault | `spephton/cv-research-infra`, `notebook` (an orphan branch: no shared history with `main`) | No, gitignored |
+| `notebook/` | Clone of the team's Obsidian vault | `spephton/cv-research-notebook` (private, so notes stay out of this public repo), `main` | No, gitignored |
 
 The consequences:
 
@@ -25,7 +25,7 @@ The consequences:
   | --- | --- | --- |
   | Team infrastructure or team code | this repo | Branch, then pull request to `main` |
   | Robi's code or data | `GPU-monitoring/` | Branch, push to the fork (`origin`), pull request within the fork |
-  | Notes, logs, decisions, meetings, context | `notebook/` | Commit and push straight to `notebook` (see [The notebook](#the-notebook)) |
+  | Notes, logs, decisions, meetings, context | `notebook/` | Commit and push straight to the notebook repo's `main` (see [The notebook](#the-notebook)) |
 
 - **The symlink resolves to a different path.** Tools that resolve symlinks report `GPU-monitoring/` files under the clone's real location, for example `~/repos/.../GPU-monitoring/`. Those files still belong to Robi's repo, not this one.
 - **Start agent sessions from this repo's root.** That way this file loads. A session started inside the real path of the GPU-monitoring clone does not see these instructions.
@@ -118,7 +118,7 @@ You may commit and push notebook changes without asking:
     git -C notebook commit -m "log: <slug>"
     git -C notebook push
 
-Commit only notebook files there. Start each message with the kind of change: `log:`, `decision:`, `meeting:`, `context:`, `notes:`, `workstream:` or `vault:` (settings and templates). Never force-push the notebook branch.
+Commit only notebook files there. Start each message with the kind of change: `log:`, `decision:`, `meeting:`, `context:`, `notes:`, `workstream:` or `vault:` (settings and templates). Never force-push the notebook repo.
 
 ## Quality
 
@@ -136,7 +136,7 @@ Velocity comes from not redoing work and not shipping mistakes. These defaults s
 
 ## Git
 
-- Work on a branch. Don't commit to `main`, push to it, force-push or merge unless the person asks for that specific action. The `notebook` branch is the one exception; see [Syncing](#syncing).
+- Work on a branch. Don't commit to `main`, push to it, force-push or merge unless the person asks for that specific action. The notebook repo is the one exception; see [Syncing](#syncing).
 - Stage files by name, never with `git add -A` or `git add .`.
 - Preserve untracked and uncommitted work. Don't delete things to tidy up; move or exclude them instead.
 - Say what is untracked or uncommitted, in each checkout, before any operation that could lose it.

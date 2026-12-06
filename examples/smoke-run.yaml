@@ -1,0 +1,35 @@
+# The two-trace smoke run of Robi Rahman's GPU-monitoring pipeline: one ML-training
+# trace (ResNet on CIFAR-10) and one non-ML trace (n-body), collected with his
+# launcher at 1 Hz. Same image, flags and durations as the team's manual runs on
+# 2026-12-05. Not yet run through the platform.
+name: smoke-run
+resources:
+  infra: runpod
+  accelerators: A100-80GB:1
+  image_id: docker:runpod/pytorch:2.4.0-py3.11-cuda12.4.1-devel-ubuntu22.04
+  disk_size: 40
+envs:
+  GPU_MONITORING_REPO: https://github.com/SNFowler/GPU-monitoring.git
+  GPU_MONITORING_REF: 26e0048b
+setup: |
+  set -e
+  if [ ! -d GPU-monitoring ]; then
+    GIT_LFS_SKIP_SMUDGE=1 git clone "$GPU_MONITORING_REPO" GPU-monitoring
+  fi
+  cd GPU-monitoring
+  git checkout "$GPU_MONITORING_REF"
+  python3 -m venv .venv
+  .venv/bin/pip install -r requirements_v2.txt
+run: |
+  set -e
+  out="$PWD/cvr-output/"
+  cd GPU-monitoring
+  # Collect into a fresh folder: the clone already holds thousands of data pointers.
+  .venv/bin/python scripts/run_workload.py --workload pytorch_resnet_cifar10 \
+    --output-dir "$out" --no-dcgm --require-gpu-activity
+  .venv/bin/python scripts/run_workload.py --workload nbody_sim --timeout 240 \
+    --output-dir "$out" --no-dcgm --require-gpu-activity \
+    -- python workloads/scientific_hpc.py --workload nbody --duration 180 --n-bodies 4096
+collect:
+  output_dir: cvr-output
+max_runtime: 45m

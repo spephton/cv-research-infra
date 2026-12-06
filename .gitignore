@@ -9,5 +9,21 @@ CLAUDE.local.md
 
 .DS_Store
 
-# Local Python environment for tools/ (tools/requirements-score.txt)
+# Python and JS tooling
 .venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+
+# Local development state
+.cvr-artifacts/
+.cvr-local-runs/
+cvr-dev.db
+
+# Pulumi stack settings hold the account ID and stay off this public repo
+infra/Pulumi.*.yaml
+
+# Deployment identity (account ID) stays off this public repo
+infra/.env
