@@ -30,10 +30,18 @@ function urgency(job: JobSummary): number {
   return job.state === "succeeded" ? 3 : 2;
 }
 
+/** Warnings and jobs in flight, then jobs that finished well, then the ones that did not. */
+function standing(job: JobSummary): number {
+  if (job.attention) return 0;
+  if (!isEnded(job)) return 1;
+  return job.state === "succeeded" ? 2 : 3;
+}
+
 const newest = (a: JobSummary, b: JobSummary) => b.created_at.localeCompare(a.created_at);
 const SORTS = {
   "newest first": newest,
   "oldest first": (a: JobSummary, b: JobSummary) => newest(b, a),
+  "failures last": (a: JobSummary, b: JobSummary) => standing(a) - standing(b) || newest(a, b),
   "needs me first": (a: JobSummary, b: JobSummary) => urgency(a) - urgency(b) || newest(a, b),
   name: (a: JobSummary, b: JobSummary) => a.name.localeCompare(b.name) || newest(a, b),
   owner: (a: JobSummary, b: JobSummary) => a.owner.localeCompare(b.owner) || newest(a, b),
@@ -56,7 +64,8 @@ if (!root) throw new Error("missing #app");
 
 const view = {
   filter: "all" as Filter,
-  sort: "newest first" as Sort,
+  // A demo should open on work in flight and results, not on a column of failures.
+  sort: (SAMPLE ? "failures last" : "newest first") as Sort,
   query: "",
   jobs: [] as JobSummary[],
   selected: null as string | null,
@@ -583,7 +592,7 @@ function render(api: JobsApi): void {
           h(
             "p",
             { class: "sample-note" },
-            "Sample data. Each job says whether it is a real platform job, a manual run shown as a job, or invented.",
+            "Sample data. Each job says whether it is a real platform job, a run made by hand and shown as a job, or invented.",
           ),
         jobsList(api),
       ),

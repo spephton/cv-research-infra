@@ -45,6 +45,6 @@ There are three ways, from quickest to most durable.
 
 Vite prints a `Network:` address. Open it on a phone joined to the same Wi-Fi. Conference and guest Wi-Fi often block devices from reaching each other; joining the laptop to the phone's hotspot gets round that.
 
-**As files.** `pnpm build:sample` writes a self-contained site to `viewer/dist-sample/`. It needs no API and works from any folder of any static host.
+**As files.** `pnpm build:sample` writes a self-contained site to `viewer/dist-sample/`. It needs no API and works from any folder of any static host. This build runs in Vite's `public` mode, which leaves the real platform jobs that failed or were cancelled out of the bundle, so the published site does not carry them or their error text. `pnpm dev:sample` still shows every job.
 
 **As a link.** The `sample-viewer` workflow builds that site on every push to the `viewer-sample-jobs` branch. Publishing it to GitHub Pages needs a repo admin to switch Pages on once; the steps are at the top of `.github/workflows/sample-viewer.yml`. The site would be public, like this repo, and holds only what this folder holds.
