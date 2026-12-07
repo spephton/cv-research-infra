@@ -17,6 +17,7 @@ __pycache__/
 .ruff_cache/
 node_modules/
 dist/
+dist-sample/
 
 # Local development state
 .cvr-artifacts/

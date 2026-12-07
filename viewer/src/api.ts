@@ -28,6 +28,9 @@ export type JobDetail = JobSummary & {
   artifacts: Artifact[];
 };
 
+/** What the viewer needs from a source of jobs: the real API, or sample data. */
+export type JobsApi = Pick<Api, "me" | "jobs" | "job" | "logs" | "cancel" | "download">;
+
 export class Api {
   constructor(private token: string) {}
 

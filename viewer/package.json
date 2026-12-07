@@ -6,7 +6,10 @@
   "packageManager": "pnpm@11.24.0",
   "scripts": {
     "dev": "vite",
+    "dev:sample": "VITE_SAMPLE=1 vite",
     "build": "tsc --noEmit && vite build",
+    "build:sample": "tsc --noEmit && VITE_SAMPLE=1 vite build --mode public --base=./ --outDir dist-sample",
+    "phone:sample": "VITE_SAMPLE=1 vite --host",
     "lint": "biome check .",
     "format": "biome check --write ."
   },
