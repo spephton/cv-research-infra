@@ -388,6 +388,10 @@ def containers(args: dict) -> str:
     env = {
         "CVR_PUBLIC_URL": args["public_url"],
         "CVR_ORCHESTRATOR": "sky",
+        # The providers enabled today, not the full set the platform will use: Azure is
+        # planned. Enabling one also needs its SDK in the SkyPilot image (see
+        # skypilot/Dockerfile, which notes an open conflict for Azure), a secret for its
+        # key, and lines in skypilot/entrypoint.sh that write the key where SkyPilot reads it.
         "CVR_ALLOWED_INFRA": "runpod,vast",
         "CVR_ARTIFACT_BUCKET": args["bucket"],
         "CVR_COGNITO_REGION": region,

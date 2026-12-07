@@ -12,8 +12,14 @@ FROM berkeleyskypilot/skypilot:0.14.3
 #
 # `pip check` still reports one conflict, on purpose: msal 1.35.1 caps cryptography
 # below 49. azure-cli pins that msal exactly, and clearing it means upgrading the Azure
-# CLI, which moves 23 installed packages. msal is used only by Azure, which the
-# platform does not offer (CVR_ALLOWED_INFRA is runpod,vast).
+# CLI, which moves 23 installed packages. msal is used only by Azure, which is not in
+# CVR_ALLOWED_INFRA today. That list is only the providers enabled now, not the set the
+# platform will use, and Azure is planned: before enabling it, clear this conflict or
+# show that msal works with cryptography 49.
+#
+# No older Vast.ai SDK avoids the move (checked 2026-12-07): SDK 1.0 to 1.3 pin
+# cryptography 46.0.5, which breaks the RunPod SDK (it needs 48.0.1 or later), and the
+# 0.x SDKs lack the `client` attribute that SkyPilot reads when it sets up a machine.
 RUN pip install --no-cache-dir "skypilot[vast]==0.14.3" "vastai-sdk==1.14.0" \
     "pyopenssl==26.5.1"
 # SkyPilot 0.14.3 with this SDK rents Vast.ai machines of any card in any region:
