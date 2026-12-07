@@ -1,0 +1,16 @@
+# The smallest job on Vast.ai: prove a machine can be rented, report in and be torn
+# down. Costs a few cents.
+name: hello-vast
+resources:
+  infra: vast
+  # The cheapest card that SkyPilot's Vast.ai catalogue offers and that is usually in
+  # stock. The catalogue lists only machines with 32 CPUs and 64 GB of memory, so
+  # smaller, cheaper hosts cannot be asked for.
+  accelerators: RTX3090:1
+  # SkyPilot rents a 256 GB disk unless told otherwise, and the disk is billed for
+  # as long as the machine exists: about $0.19 an hour at 256 GB, $0.014 at 50 GB.
+  disk_size: 50
+run: |
+  mkdir -p cvr-output
+  nvidia-smi | tee cvr-output/nvidia-smi.txt
+max_runtime: 15m
