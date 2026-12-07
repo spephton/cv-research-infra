@@ -7,7 +7,9 @@
 #   infra/cvr-infra.sh snapshot | snapshots  take a database snapshot now | list them
 #
 # A release is a git commit. `up` builds images tagged with it, runs database
-# migrations, and waits until the new API reports that release.
+# migrations, and waits until the new API reports that release. It refuses a
+# checkout that does not contain the live release's commit; `rollback` is the way
+# back, and CVR_ALLOW_OLDER=1 replaces the live release anyway.
 #
 # Before a release that changes a database schema, `up` first takes a snapshot of
 # the database. CVR_SNAPSHOT=always or =never overrides that choice, and
@@ -96,6 +98,48 @@ confirm_live() {  # confirm_live <release>
   die "expected release $1 at $url/healthz, got '${got:-no answer}'"
 }
 
+# The release the service runs now, or nothing if there is none or it cannot be told.
+live_release() {
+  local found
+  found="$(revision_release "$(service_field taskDefinition)" 2>/dev/null)" || found=""
+  if [ "$found" != "None" ]; then echo "$found"; fi
+}
+
+# Prints why deploying the checked-out commit would take away commits that are
+# live, or nothing if it contains the live release.
+replaces_newer() {  # replaces_newer <live release>
+  local sha="${1%%-*}"
+  if ! git cat-file -e "${sha}^{commit}" 2>/dev/null; then
+    echo "the live release's commit $sha is not in this checkout (git fetch, then try again)"
+  elif ! git merge-base --is-ancestor "$sha" HEAD; then
+    echo "this checkout lacks commits in the live release $1 (git log --oneline HEAD..$sha)"
+  fi
+}
+
+# Stops `up` from replacing the live release with a checkout that lacks it, as an
+# older checkout or another unmerged branch would. `rollback` is the way back.
+# With `warn`, only reports what `up` would do.
+check_contains_live() {  # check_contains_live [warn]
+  local live why
+  live="$(live_release)"
+  if [ -z "$live" ]; then
+    echo "note: cannot tell which release is live, so not checking this checkout contains it"
+    return 0
+  fi
+  if [ "$live" != "${live%%-*}" ]; then
+    echo "note: the live release $live was built from uncommitted files; only its commit is checked"
+  fi
+  why="$(replaces_newer "$live")"
+  if [ -z "$why" ]; then return 0; fi
+  if [ "${1:-}" = warn ]; then
+    echo "warning: \`up\` would refuse: $why"
+  elif [ "${CVR_ALLOW_OLDER:-}" = 1 ]; then
+    echo "warning: $why; deploying anyway, as CVR_ALLOW_OLDER=1"
+  else
+    die "$why. To go back a release, use rollback; to replace it anyway, set CVR_ALLOW_OLDER=1"
+  fi
+}
+
 # ---- database snapshots ----------------------------------------------------------
 # Files whose change means a schema change: our migrations, and SkyPilot's version,
 # since SkyPilot migrates its own tables when it is upgraded.
@@ -118,9 +162,9 @@ snapshot_reason() {
     *) die "CVR_SNAPSHOT must be auto, always or never" ;;
   esac
   local live sha
-  live="$(revision_release "$(service_field taskDefinition)" 2>/dev/null)" || live=""
+  live="$(live_release)"
   sha="${live%%-*}"
-  if [ -z "$live" ] || [ "$live" = "None" ]; then
+  if [ -z "$live" ]; then
     echo "cannot tell which release is live"
   elif [ "$live" != "$sha" ]; then
     echo "the live release was built from uncommitted files"
@@ -223,12 +267,14 @@ cmd="${1:-}"; shift || true
 case "$cmd" in
   preview)
     bootstrap_state; select_stack
+    check_contains_live warn
     pulumi config set cvr:release "$(release_tag)"
     reason="$(snapshot_reason)"
     echo "database snapshot before deploying: ${reason:-not needed}"
     pulumi preview "$@" ;;
   up)
     bootstrap_state; select_stack
+    check_contains_live
     release="$(release_tag)"
     pulumi config set cvr:release "$release"
     reason="$(snapshot_reason)"
