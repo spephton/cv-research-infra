@@ -38,7 +38,7 @@ def _path() -> Path:
 def load() -> Credentials:
     try:
         data = json.loads(_path().read_text())
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return Credentials()
     known = {k: v for k, v in data.items() if k in Credentials.__dataclass_fields__}
     return Credentials(**known)

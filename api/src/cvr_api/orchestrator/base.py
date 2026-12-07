@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 
-class Phase(str, enum.Enum):
+class Phase(enum.StrEnum):
     LAUNCHING = "launching"  # renting, booting or running setup
     RUNNING = "running"
     SUCCEEDED = "succeeded"

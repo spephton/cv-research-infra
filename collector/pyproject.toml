@@ -16,3 +16,15 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/cvr_collector"]
+
+# The rest of the repo targets the newest Python; the collector must still run on 3.9.
+[tool.ruff]
+extend = "../pyproject.toml"
+target-version = "py39"
+
+[tool.ruff.lint]
+# This list replaces the root's, so it repeats those entries.
+ignore = [
+    "S101", "S603", "S607",
+    "UP006", "UP007", "UP031", "UP035", "UP045",  # keep typing and formatting 3.9-friendly
+]
