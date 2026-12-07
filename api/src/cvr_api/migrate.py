@@ -99,6 +99,12 @@ def upgrade(engine: Engine, revision: str = "head") -> None:
     with engine.begin() as connection:
         _lock(connection)
         _adopt_unversioned(connection)
+        found = current(connection)
+        if found is not None and not _known(found):
+            # An older release starting on a newer schema, as after a rollback.
+            # It has nothing to apply, and it does not know how to undo the rest.
+            log.warning("database schema %s is newer than this code; nothing to apply", found)
+            return
         command.upgrade(_config(connection), revision)
 
 
