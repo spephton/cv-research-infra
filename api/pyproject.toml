@@ -23,6 +23,7 @@ sky = ["skypilot>=0.10"]
 [project.scripts]
 cvr-api = "cvr_api.app:main"
 cvr-api-migrate = "cvr_api.migrate:main"
+cvr-api-provision-skypilot-db = "cvr_api.provision:main"
 
 [build-system]
 requires = ["hatchling"]

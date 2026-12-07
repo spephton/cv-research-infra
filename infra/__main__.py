@@ -157,10 +157,14 @@ api_db_url = secret_param(
     "database-url",
     db_host.apply(lambda a: f"postgresql+psycopg://{NAME}:{a[2]}@{a[0]}:{a[1]}/{NAME}"),
 )
-# SkyPilot keeps its own tables in the same database; ours are prefixed cvr_.
+# SkyPilot gets a database and a role of its own on the same instance, created by
+# the skypilot-db container before SkyPilot starts. Its role cannot connect to ours.
+sky_db_password = random.RandomPassword(f"{NAME}-sky-db", length=32, special=False)
 sky_db_url = secret_param(
     "skypilot-db-uri",
-    db_host.apply(lambda a: f"postgresql://{NAME}:{a[2]}@{a[0]}:{a[1]}/{NAME}"),
+    pulumi.Output.all(db.address, db.port, sky_db_password.result).apply(
+        lambda a: f"postgresql://skypilot:{a[2]}@{a[0]}:{a[1]}/skypilot"
+    ),
 )
 # Provider keys are set by a person, outside Pulumi, so they never enter its state:
 #   aws ssm put-parameter --overwrite --type SecureString --name /cvr/runpod-api-key --value ...
@@ -400,9 +404,22 @@ def containers(args: dict) -> str:
     return json.dumps(
         [
             {
+                # Creates SkyPilot's database and role if they are missing, then exits.
+                "name": "skypilot-db",
+                "image": args["api_image"],
+                "essential": False,
+                "command": ["cvr-api-provision-skypilot-db"],
+                "secrets": [
+                    {"name": "CVR_DATABASE_URL", "valueFrom": args["api_db"]},
+                    {"name": "SKYPILOT_DB_CONNECTION_URI", "valueFrom": args["sky_db"]},
+                ],
+                "logConfiguration": log_config("skypilot-db"),
+            },
+            {
                 "name": "skypilot",
                 "image": args["sky_image"],
                 "essential": True,
+                "dependsOn": [{"containerName": "skypilot-db", "condition": "SUCCESS"}],
                 "secrets": [
                     {"name": "SKYPILOT_DB_CONNECTION_URI", "valueFrom": args["sky_db"]},
                     {"name": "RUNPOD_API_KEY", "valueFrom": args["runpod"]},
