@@ -1,0 +1,17 @@
+--- listeners
+::1             localhost ip6-localhost ip6-loopback
+--- discovery via 127.0.0.1
+Error: unable to establish a connection to the specified host: 127.0.0.1
+Error: Unable to connect to host engine. Host engine connection invalid/disconnected.
+--- basic via 127.0.0.1
+Error: unable to establish a connection to the specified host: 127.0.0.1
+Error: Unable to connect to host engine. Host engine connection invalid/disconnected.
+--- profiling 1001-1008 via 127.0.0.1
+Error: unable to establish a connection to the specified host: 127.0.0.1
+Error: Unable to connect to host engine. Host engine connection invalid/disconnected.
+--- profile list
+Error: unable to establish a connection to the specified host: 127.0.0.1
+Error: Unable to connect to host engine. Host engine connection invalid/disconnected.
+--- modules
+Error: unable to establish a connection to the specified host: 127.0.0.1
+Error: Unable to connect to host engine.

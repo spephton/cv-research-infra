@@ -1,0 +1,17 @@
+Host engine already running with pid 1767
+ready_try=10
+--- discovery
+Error: unable to establish a connection to the specified host: localhost
+Error: Unable to connect to host engine. Host engine connection invalid/disconnected.
+--- basic fields 203,155,150
+Error: unable to establish a connection to the specified host: localhost
+Error: Unable to connect to host engine. Host engine connection invalid/disconnected.
+--- profiling fields 1001-1008
+Error: unable to establish a connection to the specified host: localhost
+Error: Unable to connect to host engine. Host engine connection invalid/disconnected.
+--- profile list
+Error: unable to establish a connection to the specified host: localhost
+Error: Unable to connect to host engine. Host engine connection invalid/disconnected.
+--- modules
+Error: unable to establish a connection to the specified host: localhost
+Error: Unable to connect to host engine.
