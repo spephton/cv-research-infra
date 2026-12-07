@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import io
 import logging
+import re
 from typing import Any
 
 from .base import Phase, RunStatus, TaskRequest
@@ -30,6 +31,8 @@ _JOB_PHASE = {
     "CANCELLED": Phase.CANCELLED,
 }
 _REQUEST_IN_FLIGHT = ("PENDING", "WAITING", "RUNNING")
+# SkyPilot's error messages carry terminal colour codes.
+_ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 
 def _name(value: Any) -> str:
@@ -55,10 +58,17 @@ class SkyOrchestrator:
         if not payloads:
             return "UNKNOWN", ""
         payload = payloads[0]
-        detail = payload.status_msg or ""
-        if payload.error:
-            detail = str(payload.error.get("message", payload.error))[:500]
-        return _name(payload.status), detail
+        # The payload's `error` is never filled in by api_status (it holds the text
+        # "null"); `_launch_error` asks for it separately.
+        return _name(payload.status), payload.status_msg or ""
+
+    def _launch_error(self, launch_ref: str) -> str:
+        """Why a finished launch failed: asking for its result raises its error."""
+        try:
+            self.sky.get(launch_ref)
+        except Exception as exc:
+            return _ANSI.sub("", f"{type(exc).__name__}: {exc}")[:500]
+        return ""
 
     def _cluster(self, cluster: str, force: bool = False) -> Any | None:
         mode = self.sky.StatusRefreshMode.FORCE if force else self.sky.StatusRefreshMode.AUTO
@@ -86,6 +96,7 @@ class SkyOrchestrator:
     def poll(self, cluster: str, launch_ref: str | None) -> RunStatus:
         request, detail = self._request_state(launch_ref)
         if request == "FAILED":
+            detail = self._launch_error(launch_ref) or detail
             return RunStatus(
                 Phase.FAILED, f"launch failed: {detail}" if detail else "launch failed"
             )

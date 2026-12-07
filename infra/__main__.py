@@ -392,6 +392,14 @@ def containers(args: dict) -> str:
         "CVR_COGNITO_DOMAIN": args["signin_url"],
         "CVR_VERSION": RELEASE,
         "SKYPILOT_API_SERVER_ENDPOINT": "http://127.0.0.1:46580",
+        # SkyPilot's client treats 127.0.0.1 on its "local" port (46580 by default) as a
+        # server in this container, and then `sky.api_status` looks for the server's
+        # process here. It runs in the sibling container, so the check fails and
+        # api_status returns [] without asking: a failed launch then looked like a
+        # vanished machine, and a launch in flight like none. Moving the client's idea
+        # of its local port elsewhere makes it treat the sidecar as remote. Only this
+        # container gets it; the SkyPilot server keeps 46580. See issue 9.
+        "SKYPILOT_API_SERVER_LOCAL_PORT": "46599",
         # SkyPilot keeps each user's cluster SSH key in its database under this ID.
         # Left unset it is made up afresh in every new task, so it is pinned here.
         "SKYPILOT_USER_ID": args["sky_user"],
