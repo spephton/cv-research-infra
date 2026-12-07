@@ -126,3 +126,16 @@ def test_the_api_starts_on_a_database_newer_than_its_code(engine, database_url, 
     settings = Settings(database_url=database_url, run_reconciler=False, artifact_dir=tmp_path)
 
     create_app(settings)
+
+
+def test_upgrading_a_database_newer_than_the_code_changes_nothing(engine):
+    """A rolled-back release runs its migration step first; that step must not fail."""
+    migrate.upgrade(engine)
+    with engine.begin() as connection:
+        connection.execute(text(f"UPDATE {migrate.VERSION_TABLE} SET version_num = '9999'"))
+
+    migrate.upgrade(engine)
+
+    with engine.connect() as connection:
+        assert migrate.current(connection) == "9999"
+    assert migrate.differences(engine) == []
