@@ -1,0 +1,98 @@
+--- a/sky/provision/vast/utils.py	2026-12-08 00:00:30
++++ b/sky/provision/vast/utils.py	2026-12-08 00:00:30
+@@ -5,6 +5,7 @@
+ # python sdk.
+ #
+ """Vast library wrapper for SkyPilot."""
++import json
+ from pathlib import Path
+ import shlex
+ from typing import Any, Dict, List, Optional
+@@ -15,6 +16,40 @@
+ logger = sky_logging.init_logger(__name__)
+ 
+ 
++def _offer_matches(offer: Dict[str, Any], gpu_name: str, num_gpus: int,
++                   region_code: str) -> bool:
++    """Whether an offer is the card, count and region that were asked for."""
++    places = [p.strip() for p in str(offer.get('geolocation') or '').split(',')]
++    return (offer.get('gpu_name') == gpu_name and
++            offer.get('num_gpus') == num_gpus and region_code in places)
++
++
++def _report_rented_machine(name: str, instance: Dict[str, Any]) -> None:
++    """Records which machine a cluster was given, in the container's log.
++
++    Vast keeps no card, machine or location for an instance once it is
++    destroyed, so this line is the only lasting record of what a job ran on.
++    Provisioning runs in a worker whose own output goes to a file inside the
++    container, so the line is written to the output of the container's first
++    process, which is what the deployment's log collects.
++    """
++    try:
++        fields = ('id', 'machine_id', 'host_id', 'gpu_name', 'num_gpus',
++                  'geolocation', 'image_runtype', 'ssh_host', 'ssh_port',
++                  'dph_total', 'storage_total_cost')
++        line = 'cvr vast machine: ' + json.dumps(
++            {
++                'cluster': name,
++                **{f: instance.get(f) for f in fields}
++            }, default=str)
++        logger.info(line)
++        with open('/proc/1/fd/1', 'w', encoding='utf-8') as container_log:
++            container_log.write(line + '\n')
++    except Exception as e:  # pylint: disable=broad-except
++        # A record that cannot be written must not fail the launch.
++        logger.debug(f'Could not report the rented machine: {e}')
++
++
+ def list_instances() -> Dict[str, Dict[str, Any]]:
+     """Lists instances associated with API key."""
+     instances = vast.vast().show_instances()
+@@ -115,14 +150,19 @@
+     gpu_name = instance_type.split('-')[1].replace('_', ' ')
+     num_gpus = int(instance_type.split('-')[0].replace('x', ''))
+ 
++    # No value is quoted and none has a dot. vastai-sdk from 1.0.0 reads the
++    # query with a narrow grammar whenever `chunked` or `georegion` is present:
++    # it stops at the first quoted or dotted value and drops every filter from
++    # there on, so the search returns machines of any card in any region.
++    # Vast reads the underscores in a card's name as spaces.
+     query = [
+         'chunked=true',
+         'georegion=true',
+-        f'geolocation="{region[-2:]}"',
+-        f'disk_space>={disk_size}',
++        f'geolocation={region[-2:]}',
++        f'disk_space>={int(disk_size)}',
+         f'num_gpus={num_gpus}',
+-        f'gpu_name="{gpu_name}"',
+-        f'cpu_ram>="{cpu_ram}"',
++        f'gpu_name={gpu_name.replace(" ", "_")}',
++        f'cpu_ram>={int(cpu_ram)}',
+     ]
+     if secure_only:
+         query.append('datacenter=true')
+@@ -131,6 +171,14 @@
+ 
+     instance_list = vast.vast().search_offers(query=query_str)
+ 
++    # Never rent a machine that is not what was asked for: if the search's
++    # filters are lost again, fail the launch here.
++    if not isinstance(instance_list, int):
++        instance_list = [
++            offer for offer in instance_list
++            if _offer_matches(offer, gpu_name, num_gpus, region[-2:])
++        ]
++
+     if isinstance(instance_list, int) or len(instance_list) == 0:
+         raise RuntimeError('Failed to create instances, could not find an '
+                            'offer that satisfies the requirements '
+@@ -240,6 +288,7 @@
+ 
+     new_instance = vast.vast().show_instance(
+         id=new_instance_contract['new_contract'])
++    _report_rented_machine(name, new_instance)
+ 
+     return new_instance['id']
+ 
