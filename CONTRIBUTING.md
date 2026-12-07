@@ -15,7 +15,7 @@ A copyleft licence requires work that includes or modifies the licensed code to 
 1. **Check before adding.** Before you add a dependency, check its licence and the licences of the transitive dependencies it brings in. See [Checking licences](#checking-licences).
 2. **Prefer the permissive option.** If a permissive alternative does the job reasonably well, use it, even when the copyleft one is a little more convenient.
 3. **No GPL or AGPL code in anything we import or ship.** Running a GPL program as a separate process, as the API image does with `rsync`, is fine.
-4. **Weak copyleft only when there is no reasonable alternative**, usually because a dependency we need requires it. Use it unmodified, as a separately installed package, and add it to the [register](#current-copyleft-dependencies) below in the same pull request, saying why it is needed and what alternatives you looked at.
+4. **Weak copyleft only when there is no reasonable alternative**, usually because a dependency we need requires it, or when the team has chosen it for a stated reason. Use it unmodified, as a separately installed package, and add it to the [register](#current-copyleft-dependencies) below in the same pull request, saying why it is needed and what alternatives you looked at.
 5. **Never copy copyleft source into this repository.**
 
 ### Checking licences
@@ -39,7 +39,7 @@ Audited on 2026-12-07 against `uv.lock`, `infra/uv.lock` and `viewer/pnpm-lock.y
 
 | Package (version) | Licence | Why we have it | Where it ends up | Can we avoid it? |
 | --- | --- | --- | --- | --- |
-| `psycopg`, `psycopg-binary` (3.3.9) | LGPL-3.0-only | Our choice: the Postgres driver SQLAlchemy uses in `cvr-api` | API container image | **Yes.** `pg8000` (BSD-3-Clause) is a pure-Python driver that SQLAlchemy supports. Switching means replacing the dependency in `api/pyproject.toml` and changing `postgresql+psycopg://` to `postgresql+pg8000://` in `compose.yaml` and `infra/__main__.py`; no Python code imports psycopg directly. `asyncpg` (Apache-2.0) is the other option, but it needs SQLAlchemy's async engine. Switching alone leaves an LGPL Postgres driver in the API image, because SkyPilot requires `psycopg2-binary` (next row). |
+| `psycopg`, `psycopg-binary` (3.3.9) | LGPL-3.0-only | Our choice: the Postgres driver SQLAlchemy uses in `cvr-api` | API container image | **Kept by choice** (spephton, 2026-12-07). It is a good, well-supported driver that we use unmodified, so the LGPL asks little of us. Switching would not remove LGPL from the API image anyway, because SkyPilot requires `psycopg2-binary` (next row). If that changes, `pg8000` (BSD-3-Clause) is the alternative: SQLAlchemy and Alembic support it, and switching means replacing the dependency and changing the `postgresql+psycopg://` URLs to `postgresql+pg8000://`. |
 | `psycopg2-binary` (2.9.13) | LGPL, with exceptions | A required dependency of SkyPilot | API container image | Not without replacing SkyPilot, which lists it as a hard requirement. |
 | `paramiko` (5.1.0) | LGPL-2.1 | A required dependency of SkyPilot | API container image | Not without replacing SkyPilot. |
 | `tqdm` (4.70.1) | MPL-2.0 AND MIT | A required dependency of SkyPilot | API container image | Not without replacing SkyPilot. |
