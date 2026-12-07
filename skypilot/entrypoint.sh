@@ -16,4 +16,14 @@ if [ -n "${VAST_API_KEY:-}" ] && [ "$VAST_API_KEY" != "unset" ]; then
 fi
 unset RUNPOD_API_KEY VAST_API_KEY
 
+# ~/.sky is a shared network filesystem in the deployment. SkyPilot's request
+# database is SQLite in write-ahead-log mode, which is not safe on a network
+# filesystem, so that one directory stays on this container's own disk. Its
+# contents (requests in flight and their logs) do not outlive the server anyway.
+mkdir -p "$HOME/.sky" /var/lib/cvr-skypilot/api_server
+if [ ! -L "$HOME/.sky/api_server" ]; then
+  rm -rf "$HOME/.sky/api_server"
+  ln -s /var/lib/cvr-skypilot/api_server "$HOME/.sky/api_server"
+fi
+
 exec sky api start --deploy --foreground

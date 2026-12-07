@@ -1,5 +1,5 @@
 name: cvr
-description: Research platform control plane on AWS (ECS Fargate, RDS Postgres, S3, Cognito)
+description: Research platform control plane on AWS (ECS Fargate, RDS Postgres, S3, EFS, Cognito)
 runtime:
   name: python
   options:
