@@ -98,6 +98,12 @@ The notebook is a single shared stream of notes that every branch of every repo 
 ### Rules
 
 - **Human-only notes start with `human-`**, for example `notes/human-reading-list.md`. You may read them. Never create, edit, rename, move or delete them, even when asked to tidy up. If one looks wrong, say so to the person.
+- **Do-not-read notes start with `dnr-`**, for example `notes/dnr-private.md`. A folder such as `notes/dnr-personal/` covers everything inside it. Never open, search, quote, summarise, edit, rename, move or delete them, even when asked to tidy up. Seeing their names in a listing is fine. Keep their contents out of searches and git output:
+  - `git grep`, `git diff`, `git log -p` and `git show`: add the pathspecs `':(exclude,glob)**/dnr-*' ':(exclude,glob)**/dnr-*/**'`. The second one is needed for folders.
+  - `grep -r`: add `--exclude='dnr-*' --exclude-dir='dnr-*'`.
+  - `rg`: add `--glob '!**/dnr-*'`.
+
+  If a task seems to need one, say so rather than opening it.
 - **Log every session.** Write `log/YYYY-MM-DD-HHMM-<author>-<slug>.md` from `templates/log-entry.md`, with the time in UTC. The author is the GitHub handle of the person who ran the session; see `context/team.md`.
 - **Never edit someone else's log entry or decision.** To correct or update one, write a new entry that links to it.
 - **Keep decisions and proposals apart.** `decisions/` holds only what a named person ratified, quoting their exact words with the date. Your recommendations go in the *Proposals* section of your log entry. A proposal does not become a decision by being repeated.
