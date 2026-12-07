@@ -4,7 +4,10 @@ FROM berkeleyskypilot/skypilot:0.14.3
 # disabled and every `infra: vast` job fails at launch. Asking for the extra at the
 # version already installed adds the SDK and leaves SkyPilot itself alone. The SDK is
 # pinned so that a rebuild gives the same image.
-RUN pip install --no-cache-dir "skypilot[vast]==0.14.3" "vastai-sdk==1.14.0"
+# The SDK pins cryptography 49, which the base image's pyOpenSSL rejects, so pyOpenSSL
+# is raised too. msal (Azure only) still caps cryptography below 49.
+RUN pip install --no-cache-dir "skypilot[vast]==0.14.3" "vastai-sdk==1.14.0" \
+    "pyopenssl==26.5.1"
 # SkyPilot 0.14.3 with this SDK rents Vast.ai machines of any card in any region:
 # the SDK drops the search's filters. The patch fixes the search, refuses a machine
 # that was not asked for, and logs which machine each cluster was given. The check

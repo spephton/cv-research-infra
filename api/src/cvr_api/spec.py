@@ -120,7 +120,7 @@ class SpecError(ValueError):
     pass
 
 
-def validate_spec(raw: Any, *, allowed_infra: set[str], max_runtime_cap: int) -> JobSpec:
+def validate_spec(raw: Any, *, enabled_infra: set[str], max_runtime_cap: int) -> JobSpec:
     """Parse a submitted declaration, or raise SpecError with a message for the submitter."""
     from pydantic import ValidationError
 
@@ -134,9 +134,9 @@ def validate_spec(raw: Any, *, allowed_infra: set[str], max_runtime_cap: int) ->
         ]
         raise SpecError("; ".join(lines)) from exc
     for name in spec.resources.infra_names():
-        if name not in allowed_infra:
+        if name not in enabled_infra:
             raise SpecError(
-                f"resources.infra: {name!r} is not enabled; choose from {sorted(allowed_infra)}"
+                f"resources.infra: {name!r} is not enabled; choose from {sorted(enabled_infra)}"
             )
     if spec.max_runtime_seconds > max_runtime_cap:
         raise SpecError(f"max_runtime: at most {max_runtime_cap // 3600}h is allowed")

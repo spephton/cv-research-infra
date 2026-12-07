@@ -388,7 +388,7 @@ def containers(args: dict) -> str:
     env = {
         "CVR_PUBLIC_URL": args["public_url"],
         "CVR_ORCHESTRATOR": "sky",
-        "CVR_ALLOWED_INFRA": "runpod,vast",
+        "CVR_ENABLED_INFRA": "runpod,vast",
         "CVR_ARTIFACT_BUCKET": args["bucket"],
         "CVR_COGNITO_REGION": region,
         "CVR_COGNITO_USER_POOL_ID": args["pool"],
