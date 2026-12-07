@@ -58,7 +58,8 @@ Per workload:
 | `gf65rhyxoglqgg` | A100-SXM4-80GB | Secure | $2.19/h | 06:55:58 | about 07:15 |
 | `2mc6tgbreis7h1` | RTX 4090 | Secure | $0.89/h | 07:00:04 | about 07:19 |
 
-- [verified] Balance was $19.60 before (06:5x read) and $17.01 at 07:20, straight after the last termination: $2.59. The balance can lag, so check the billing page for the final figure.
+- [verified] RunPod's billing read at about 07:50 puts the six pods at $1.84 in total: A100 $0.72, RTX 5090 $0.46, second RTX 4090 $0.29, L40S $0.26, RTX 3090 $0.08, first RTX 4090 $0.03.
+- [verified] The balance fell by more than that: $19.60 before, $17.01 at 07:20 and $16.98 at about 07:50, a drop of $2.62. The $0.78 difference is unexplained; the billing read shows no other charges that day. Check the billing page.
 - [verified] The pods list was empty at 07:20.
 - Image on every pod: `runpod/pytorch:2.4.0-py3.11-cuda12.4.1-devel-ubuntu22.04`, 40 GB disk. Code: `SNFowler/GPU-monitoring` `main` at `26e0048b`, shallow clone, LFS skipped. Environment: `requirements_v2.txt` (torch 2.5.1+cu121), except the RTX 5090.
 
