@@ -7,6 +7,9 @@ import type { SampleApi } from "./sample";
 const SAMPLE = import.meta.env.VITE_SAMPLE === "1";
 /** The result charts, loaded only in sample mode: the platform serves no results yet. */
 let resultsView: typeof import("./results") | null = null;
+let replayView: typeof import("./replay") | null = null;
+/** The replay panel while it is open. It runs its own clock, so redraws leave it alone. */
+let replay: HTMLElement | null = null;
 
 const ENDED = ["succeeded", "failed", "cancelled"];
 const isEnded = (job: JobSummary) => ENDED.includes(job.state);
@@ -65,6 +68,8 @@ const view = {
   open: new Set<string>(),
   /** The trace whose charts are open, by file name. */
   trace: null as string | null,
+  /** Training probability at or above which the sample results flag a trace. */
+  threshold: 0.5,
 };
 let lastSeen = "";
 
@@ -136,24 +141,31 @@ function visibleJobs(): JobSummary[] {
     .sort(SORTS[view.sort]);
 }
 
-/** A three-part bar: traces the detector matched, missed, and did not score. */
+/** A bar of the job's traces: called right, called wrong, and not scored, at the threshold. */
 function scoreBar(api: JobsApi, id: string): HTMLElement | null {
-  const tally = sampleApi(api)?.score(id);
+  const tally = sampleApi(api)?.score(id, view.threshold);
   if (!tally) return null;
-  const total = tally.matched + tally.missed + tally.unscored;
-  const part = (kind: keyof typeof tally) => {
+  const right = tally.detected + tally.clear;
+  const wrong = tally.evaded + tally.false_alarm;
+  const part = (kind: string, n: number) => {
     const node = h("i", { class: kind });
-    node.style.flexGrow = String(tally[kind]);
-    return tally[kind] ? node : null;
+    node.style.flexGrow = String(n);
+    return n ? node : null;
   };
   return h(
     "span",
     {
       class: "score",
-      title: `${tally.matched} traces matched, ${tally.missed} missed, ${tally.unscored} not scored`,
+      title: `At a threshold of ${view.threshold.toFixed(2)}: ${tally.detected} training runs detected, ${tally.evaded} evaded, ${tally.false_alarm} false alarms, ${tally.clear} clear, ${tally.unscored} not scored`,
     },
-    h("span", { class: "score-bar" }, part("matched"), part("missed"), part("unscored")),
-    `${tally.matched}/${total}`,
+    h(
+      "span",
+      { class: "score-bar" },
+      part("matched", right),
+      part("missed", wrong),
+      part("unscored", tally.unscored),
+    ),
+    `${right}/${right + wrong + tally.unscored}`,
   );
 }
 
@@ -425,6 +437,11 @@ function detailPanel(api: JobsApi): HTMLElement | null {
           render(api);
         },
         selectJob: (id) => void select(api, id),
+        threshold: view.threshold,
+        setThreshold: (value) => {
+          view.threshold = value;
+        },
+        commitThreshold: () => render(api),
       }),
     h(
       "div",
@@ -519,6 +536,32 @@ function render(api: JobsApi): void {
       { class: "top" },
       h("h1", {}, "cvr jobs"),
       SAMPLE && h("span", { class: "sample-flag" }, "sample data"),
+      SAMPLE &&
+        !replay &&
+        h(
+          "button",
+          {
+            class: "replay-open",
+            click: () => {
+              const set = sampleApi(api)?.replaySet() ?? [];
+              replay =
+                replayView?.replayPanel(
+                  set,
+                  () => view.threshold,
+                  (value) => {
+                    view.threshold = value;
+                  },
+                  () => {
+                    replay = null;
+                    render(api);
+                  },
+                ) ?? null;
+              render(api);
+              window.scrollTo({ top: 0 });
+            },
+          },
+          "▶ Replay a recorded test",
+        ),
       h(
         "span",
         { class: "user" },
@@ -528,6 +571,7 @@ function render(api: JobsApi): void {
       ),
     ),
     view.error ? h("p", { class: "callout bad" }, view.error) : "",
+    replay ?? "",
     h(
       "main",
       { class: view.selected ? "has-detail" : "" },
@@ -613,7 +657,10 @@ async function start(): Promise<void> {
   const api: JobsApi = SAMPLE
     ? await (await import("./sample")).SampleApi.load()
     : new Api(await ensureToken(askForToken));
-  if (SAMPLE) resultsView = await import("./results");
+  if (SAMPLE) {
+    resultsView = await import("./results");
+    replayView = await import("./replay");
+  }
   view.user = (await api.me()).user;
   view.selected = location.hash.slice(1) || null;
   await refresh(api);

@@ -25,6 +25,8 @@ export type SampleTrace = {
     mem_used_mb: number[];
     power_w: number[];
     temp_c: number[];
+    sm_clock_mhz: number[];
+    mem_clock_mhz: number[];
     pcie_tx_mbps: number[];
     pcie_rx_mbps: number[];
   };
@@ -32,19 +34,32 @@ export type SampleTrace = {
 
 export type SampleResults = { scorer: string; traces: SampleTrace[] };
 
-/** Whether the detector's call for a trace matched what the workload really was. */
-export type Outcome = "matched" | "missed" | "unscored";
+/**
+ * How a trace comes out when everything at or above a training probability is flagged.
+ * A training run is detected or evaded; anything else is clear or a false alarm.
+ */
+export type Outcome = "detected" | "evaded" | "clear" | "false_alarm" | "unscored";
 
-export function outcome(trace: SampleTrace): Outcome {
-  if (trace.verdict === null || trace.expected === null) return "unscored";
-  return trace.verdict === trace.expected ? "matched" : "missed";
+/** The trace's training probability: the mean over its windows, or null with none. */
+export function meanP(trace: SampleTrace): number | null {
+  if (!trace.windows.length) return null;
+  return trace.windows.reduce((sum, w) => sum + w.p_train, 0) / trace.windows.length;
+}
+
+export function judge(trace: SampleTrace, threshold: number): Outcome {
+  const p = meanP(trace);
+  // A starved trace never loaded the GPU, so a call on it says nothing about the detector.
+  if (p === null || trace.expected === null || trace.health.verdict !== "ok") return "unscored";
+  const flagged = p >= threshold;
+  if (trace.expected === "ml_training") return flagged ? "detected" : "evaded";
+  return flagged ? "false_alarm" : "clear";
 }
 
 export type Score = Record<Outcome, number>;
 
-export function score(results: SampleResults): Score {
-  const tally: Score = { matched: 0, missed: 0, unscored: 0 };
-  for (const trace of results.traces) tally[outcome(trace)] += 1;
+export function score(results: SampleResults, threshold: number): Score {
+  const tally: Score = { detected: 0, evaded: 0, clear: 0, false_alarm: 0, unscored: 0 };
+  for (const trace of results.traces) tally[judge(trace, threshold)] += 1;
   return tally;
 }
 
@@ -179,10 +194,21 @@ export class SampleApi implements JobsApi {
     return this.entry(id).results ?? null;
   }
 
-  /** How many of the job's traces the detector called as expected. */
-  score(id: string): Score | null {
+  /** How the job's traces come out at a threshold. */
+  score(id: string, threshold: number): Score | null {
     const results = this.results(id);
-    return results ? score(results) : null;
+    return results ? score(results, threshold) : null;
+  }
+
+  /** The largest set of jobs that ran one declaration on different GPUs, for the replay. */
+  replaySet(): Sibling[] {
+    let best: Sibling[] = [];
+    for (const e of this.entries) {
+      if (!e.results) continue;
+      const set = this.siblings(e.detail.id);
+      if (set.length > best.length) best = set;
+    }
+    return best;
   }
 
   /** The jobs with results that share this job's name, itself included, by GPU. */

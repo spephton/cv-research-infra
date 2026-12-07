@@ -127,6 +127,8 @@ def trace(parquet: Path, windows: list[dict[str, str]], meta: dict[str, str]) ->
             "mem_used_mb": [int(v) for v in frame["mem_used_mb"]],
             "power_w": [round(float(v), 1) for v in frame["power_draw_w"]],
             "temp_c": [int(v) for v in frame["temperature_c"]],
+            "sm_clock_mhz": [int(v) for v in frame["sm_clock_mhz"]],
+            "mem_clock_mhz": [int(v) for v in frame["mem_clock_mhz"]],
             "pcie_tx_mbps": [round(float(v), 2) for v in frame["pcie_tx_mbps"]],
             "pcie_rx_mbps": [round(float(v), 2) for v in frame["pcie_rx_mbps"]],
         },
