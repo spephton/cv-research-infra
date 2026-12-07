@@ -23,9 +23,12 @@ import pulumi_random as random
 config = pulumi.Config()
 NAME = "cvr"
 REPO_ROOT = ".."
+# The release being deployed: the git commit, set by cvr-infra.sh. It names the
+# images and is what /healthz reports.
+RELEASE = config.require("release")
 
 # ---- guard: only ever touch the intended account, as the intended user ----------
-# deploy.sh checks this too, and aws:allowedAccountIds makes the provider itself refuse.
+# cvr-infra.sh checks this too, and aws:allowedAccountIds makes the provider itself refuse.
 expected_account = config.require("accountId")
 expected_user = config.require("iamUser")
 caller = aws.get_caller_identity()
@@ -116,7 +119,7 @@ db = aws.rds.Instance(
     db_subnet_group_name=db_subnets.name,
     vpc_security_group_ids=[db_sg.id],
     publicly_accessible=False,
-    backup_retention_period=1,
+    backup_retention_period=7,
     # Destroying the stack deletes job records. Fine while there are none worth
     # keeping; turn on a final snapshot before that changes.
     skip_final_snapshot=True,
@@ -197,11 +200,11 @@ def image(name: str, context: str, dockerfile: str) -> docker_build.Image:
                 "rules": [
                     {
                         "rulePriority": 1,
-                        "description": "keep the last 5 images",
+                        "description": "keep the last 20 images, to roll back to",
                         "selection": {
                             "tagStatus": "any",
                             "countType": "imageCountMoreThan",
-                            "countNumber": 5,
+                            "countNumber": 20,
                         },
                         "action": {"type": "expire"},
                     }
@@ -214,7 +217,8 @@ def image(name: str, context: str, dockerfile: str) -> docker_build.Image:
         context={"location": context},
         dockerfile={"location": dockerfile},
         platforms=[docker_build.Platform.LINUX_ARM64],
-        tags=[repo.repository_url.apply(lambda url: f"{url}:latest")],
+        # One tag per release, so an older release's image can still be named.
+        tags=[repo.repository_url.apply(lambda url: f"{url}:{RELEASE}")],
         push=True,
         registries=[
             {
@@ -386,7 +390,11 @@ def containers(args: dict) -> str:
         "CVR_COGNITO_USER_POOL_ID": args["pool"],
         "CVR_COGNITO_CLIENT_ID": args["client"],
         "CVR_COGNITO_DOMAIN": args["signin_url"],
+        "CVR_VERSION": RELEASE,
         "SKYPILOT_API_SERVER_ENDPOINT": "http://127.0.0.1:46580",
+        # SkyPilot keeps each user's cluster SSH key in its database under this ID.
+        # Left unset it is made up afresh in every new task, so it is pinned here.
+        "SKYPILOT_USER_ID": args["sky_user"],
         "AWS_DEFAULT_REGION": region,
     }
     return json.dumps(
@@ -409,18 +417,33 @@ def containers(args: dict) -> str:
                 "logConfiguration": log_config("skypilot"),
             },
             {
+                # Applies database migrations, then exits. The API starts only if
+                # this succeeds, so a failed migration fails the release.
+                "name": "migrate",
+                "image": args["api_image"],
+                "essential": False,
+                "command": ["cvr-api-migrate", "upgrade"],
+                "secrets": [{"name": "CVR_DATABASE_URL", "valueFrom": args["api_db"]}],
+                "logConfiguration": log_config("migrate"),
+            },
+            {
                 "name": "api",
                 "image": args["api_image"],
                 "essential": True,
                 "portMappings": [{"containerPort": 8000, "protocol": "tcp"}],
                 "environment": [{"name": k, "value": v} for k, v in env.items()],
                 "secrets": [{"name": "CVR_DATABASE_URL", "valueFrom": args["api_db"]}],
-                "dependsOn": [{"containerName": "skypilot", "condition": "HEALTHY"}],
+                "dependsOn": [
+                    {"containerName": "migrate", "condition": "SUCCESS"},
+                    {"containerName": "skypilot", "condition": "HEALTHY"},
+                ],
                 "logConfiguration": log_config("api"),
             },
         ]
     )
 
+
+sky_user = random.RandomId(f"{NAME}-sky-user", byte_length=4)
 
 task = aws.ecs.TaskDefinition(
     NAME,
@@ -444,8 +467,12 @@ task = aws.ecs.TaskDefinition(
         api_db=api_db_url.arn,
         runpod=provider_keys["runpod"].arn,
         vast=provider_keys["vast"].arn,
+        sky_user=sky_user.hex,
     ).apply(containers),
-    tags=tags,
+    # Earlier revisions stay registered, so `cvr-infra.sh rollback` can point the
+    # service back at one without rebuilding anything.
+    skip_destroy=True,
+    tags={**tags, "release": RELEASE},
     opts=pulumi.ResourceOptions(depends_on=[logs]),
 )
 cluster = aws.ecs.Cluster(NAME, tags=tags)
@@ -458,6 +485,10 @@ service = aws.ecs.Service(
     # Never two at once: the reconciler inside the API must be the only one running.
     deployment_minimum_healthy_percent=0,
     deployment_maximum_percent=100,
+    # A release whose tasks keep failing is abandoned and the previous one restored.
+    deployment_circuit_breaker={"enable": True, "rollback": True},
+    # `pulumi up` waits for the new task to be serving, and fails if it never is.
+    wait_for_steady_state=True,
     health_check_grace_period_seconds=300,
     network_configuration={
         "subnets": subnet_ids,
@@ -479,3 +510,5 @@ pulumi.export("artifact_bucket", artifacts.bucket)
 pulumi.export("ecs_cluster", cluster.name)
 pulumi.export("ecs_service", service.name)
 pulumi.export("log_group", logs.name)
+pulumi.export("release", RELEASE)
+pulumi.export("task_family", task.family)

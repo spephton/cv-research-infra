@@ -26,12 +26,24 @@ services:
       interval: 5s
       retries: 60
 
+  # Applies database migrations and exits; the API waits for it, as in the deployment.
+  migrate:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    command: ["cvr-api-migrate", "upgrade"]
+    environment:
+      CVR_DATABASE_URL: postgresql+psycopg://cvr:cvr-local-only@db/cvr
+    depends_on:
+      db: { condition: service_healthy }
+
   api:
     build:
       context: .
       dockerfile: api/Dockerfile
     environment:
       CVR_DATABASE_URL: postgresql+psycopg://cvr:cvr-local-only@db/cvr
+      SKYPILOT_USER_ID: c0ffee00
       CVR_PUBLIC_URL: http://127.0.0.1:8000
       CVR_ORCHESTRATOR: ${CVR_ORCHESTRATOR:-sky}
       CVR_DEV_TOKEN: dev
@@ -42,3 +54,4 @@ services:
     depends_on:
       db: { condition: service_healthy }
       skypilot: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }

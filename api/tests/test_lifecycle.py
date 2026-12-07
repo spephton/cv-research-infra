@@ -54,7 +54,7 @@ def test_teardown_is_retried_and_a_slow_one_is_flagged(app, client, orch):
     tick(app)
     tick(app)
     assert len(orch.teardowns) == 1  # not hammered every tick
-    long_ago = dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=15)
+    long_ago = dt.datetime.now(dt.UTC) - dt.timedelta(minutes=15)
     backdate(app, job["id"], teardown_requested_at=long_ago, teardown_started_at=long_ago)
     tick(app)
     assert len(orch.teardowns) == 2
@@ -69,7 +69,7 @@ def test_a_job_past_its_max_runtime_is_stopped_and_torn_down(app, client, orch):
     job = submit(client, max_runtime="10m")
     orch.status = RunStatus(Phase.RUNNING)
     tick(app)
-    backdate(app, job["id"], started_at=dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=11))
+    backdate(app, job["id"], started_at=dt.datetime.now(dt.UTC) - dt.timedelta(minutes=11))
     tick(app)
     done = state(client, job["id"])
     assert done["state"] == "failed" and "max_runtime" in done["reason"]
@@ -78,7 +78,7 @@ def test_a_job_past_its_max_runtime_is_stopped_and_torn_down(app, client, orch):
 
 def test_a_machine_that_never_starts_is_given_up_on(app, client, orch):
     job = submit(client)
-    backdate(app, job["id"], created_at=dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=1))
+    backdate(app, job["id"], created_at=dt.datetime.now(dt.UTC) - dt.timedelta(hours=1))
     tick(app)
     done = state(client, job["id"])
     assert done["state"] == "failed" and "no machine" in done["reason"]

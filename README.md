@@ -58,15 +58,42 @@ For agents and headless machines, make an access token with `cvr token create <n
     uv run ruff check . && uv run ruff format --check .
     (cd viewer && pnpm install && pnpm lint && pnpm build)
 
+Everything targets the newest Python (3.15) except the collector, which runs on whatever the rented image has and so supports 3.9 and up. The lockfile is written with uv 0.13.
+
 To run the API on your own machine with jobs as local subprocesses:
 
+    uv run cvr-api-migrate upgrade      # create or update the local database
     CVR_DEV_TOKEN=dev CVR_ORCHESTRATOR=local uv run cvr-api
 
 `docker compose up --build` runs the deployment's shape locally: Postgres, SkyPilot's API server and the API.
 
-### Deploying
+### Changing the database schema
 
-`infra/cvr-infra.sh preview | up | destroy | verify-zero` drives Pulumi. It refuses to run unless the signed-in AWS identity matches `infra/.env`; copy `infra/.env.example` to start. `infra/add-user.sh <name>` creates a sign-in, since there is no self sign-up.
+The schema changes only through numbered migrations in `api/src/cvr_api/migrations/versions/`. The API refuses to start on a database that is behind its code.
+
+    # 1. change the models in api/src/cvr_api/db.py, then:
+    uv run cvr-api-migrate upgrade                    # bring your local database up to date
+    uv run cvr-api-migrate revision -m "add x to jobs"   # writes the next migration from the difference
+    # 2. read the generated file, then apply it:
+    uv run cvr-api-migrate upgrade
+
+Tests fail if the models and the migrations disagree, on SQLite and, in CI, on Postgres.
+
+Write each migration so the previous release still works on the new schema: add columns as nullable or with a server default, and drop or rename only in a later release. That is what makes rolling the code back safe without touching the database.
+
+### Deploying, releases and rollback
+
+`infra/cvr-infra.sh` drives Pulumi. It refuses to run unless the signed-in AWS identity matches `infra/.env`; copy `infra/.env.example` to start. `infra/add-user.sh <name>` creates a sign-in, since there is no self sign-up.
+
+| Command | What it does |
+| --- | --- |
+| `preview` | Shows what `up` would change. |
+| `up` | Deploys the checked-out commit as a release: builds images tagged with the commit, applies migrations, starts the new API and waits until `/healthz` reports that release. |
+| `releases` | Lists what has been deployed and which release is live. |
+| `rollback [revision]` | Points the service back at the previous release, or a named one, without rebuilding. |
+| `destroy`, `verify-zero` | Removes the stack and lists what is left. |
+
+If a new release never becomes healthy, including because its migration failed, ECS abandons it and restores the previous one, and `up` fails. A deploy stops the old task before starting the new one, so the API is down for a minute or two, and a job that is still launching at that moment may lose its launch (not yet tested).
 
 ## Working with agents
 

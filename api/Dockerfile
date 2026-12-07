@@ -9,8 +9,8 @@ RUN pnpm install --frozen-lockfile
 COPY viewer/ ./
 RUN pnpm build
 
-FROM python:3.13-slim-bookworm AS build
-COPY --from=ghcr.io/astral-sh/uv:0.11.29 /uv /bin/uv
+FROM python:3.15-slim-trixie AS build
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /bin/uv
 WORKDIR /src
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 COPY pyproject.toml uv.lock .python-version ./
@@ -26,7 +26,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-editable --package cvr-api --extra sky \
     && uv build --package cvr-collector --wheel --out-dir /wheels
 
-FROM python:3.13-slim-bookworm
+FROM python:3.15-slim-trixie
 # SkyPilot's client shells out to ssh and rsync for logs.
 RUN apt-get update && apt-get install -y --no-install-recommends openssh-client rsync \
     && rm -rf /var/lib/apt/lists/* \

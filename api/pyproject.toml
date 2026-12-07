@@ -2,7 +2,7 @@
 name = "cvr-api"
 version = "0.1.0"
 description = "HTTP API for the research platform: owns job records and is the only client of SkyPilot"
-requires-python = ">=3.12,<3.14"
+requires-python = ">=3.15"
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.32",
@@ -13,6 +13,7 @@ dependencies = [
     "pyjwt[crypto]>=2.10",
     "boto3>=1.35",
     "pyyaml>=6",
+    "alembic>=1.14",
 ]
 
 [project.optional-dependencies]
@@ -21,6 +22,7 @@ sky = ["skypilot>=0.10"]
 
 [project.scripts]
 cvr-api = "cvr_api.app:main"
+cvr-api-migrate = "cvr_api.migrate:main"
 
 [build-system]
 requires = ["hatchling"]

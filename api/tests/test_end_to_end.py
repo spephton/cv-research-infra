@@ -27,6 +27,7 @@ def server(tmp_path: Path, collector_wheel: Path):
     url = f"http://127.0.0.1:{port}"
     settings = Settings(
         database_url=f"sqlite:///{tmp_path / 'e2e.db'}",
+        auto_migrate=True,
         dev_token=DEV_TOKEN,
         orchestrator="local",
         reconcile_interval_seconds=0.2,

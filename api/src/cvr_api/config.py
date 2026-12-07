@@ -12,6 +12,12 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="CVR_", extra="ignore")
 
     database_url: str = "sqlite:///./cvr-dev.db"
+    # Apply pending migrations when the API starts. Off by default: the deployment
+    # runs `cvr-api-migrate upgrade` as its own step, so a failed migration stops a
+    # release before the new API serves anything.
+    auto_migrate: bool = False
+    # The release this process was built from; shown by /healthz.
+    version: str = "dev"
     # The URL that GPU nodes and browsers use to reach this API.
     public_url: str = "http://127.0.0.1:8000"
 
