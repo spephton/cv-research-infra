@@ -19,6 +19,8 @@ services:
       SKYPILOT_DB_CONNECTION_URI: postgresql://cvr:cvr-local-only@db/cvr
       RUNPOD_API_KEY: ${RUNPOD_API_KEY:-unset}
       VAST_API_KEY: ${VAST_API_KEY:-unset}
+    volumes:
+      - sky-state:/root/.sky   # a shared filesystem (EFS) in the deployment
     depends_on:
       db: { condition: service_healthy }
     healthcheck:
@@ -55,3 +57,6 @@ services:
       db: { condition: service_healthy }
       skypilot: { condition: service_healthy }
       migrate: { condition: service_completed_successfully }
+
+volumes:
+  sky-state:

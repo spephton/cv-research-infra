@@ -414,6 +414,7 @@ def containers(args: dict) -> str:
                     "retries": 5,
                     "startPeriod": 180,
                 },
+                "mountPoints": [{"sourceVolume": "sky-state", "containerPath": "/root/.sky"}],
                 "logConfiguration": log_config("skypilot"),
             },
             {
@@ -443,6 +444,65 @@ def containers(args: dict) -> str:
     )
 
 
+# ---- SkyPilot's working files -------------------------------------------------------
+# SkyPilot's records are in Postgres. What it keeps on disk (generated cluster and
+# SSH configuration, caches, logs) lives here, so it survives a new task.
+sky_state_sg = aws.ec2.SecurityGroup(
+    f"{NAME}-sky-state",
+    vpc_id=vpc.id,
+    description="SkyPilot state filesystem: NFS from the API task only",
+    ingress=[
+        {"protocol": "tcp", "from_port": 2049, "to_port": 2049, "security_groups": [task_sg.id]}
+    ],
+    tags=tags,
+)
+sky_state = aws.efs.FileSystem(f"{NAME}-sky-state", encrypted=True, tags={**tags, "Name": NAME})
+sky_state_targets = [
+    aws.efs.MountTarget(
+        f"{NAME}-sky-state-{index}",
+        file_system_id=sky_state.id,
+        subnet_id=subnet_id,
+        security_groups=[sky_state_sg.id],
+    )
+    for index, subnet_id in enumerate(subnet_ids)
+]
+# The SkyPilot container runs as root, and the access point confines it to one directory.
+sky_state_access = aws.efs.AccessPoint(
+    f"{NAME}-sky-state",
+    file_system_id=sky_state.id,
+    posix_user={"uid": 0, "gid": 0},
+    root_directory={
+        "path": "/skypilot",
+        "creation_info": {"owner_uid": 0, "owner_gid": 0, "permissions": "700"},
+    },
+    tags=tags,
+)
+aws.iam.RolePolicy(
+    f"{NAME}-task-sky-state",
+    role=task_role.id,
+    policy=pulumi.Output.all(fs=sky_state.arn, ap=sky_state_access.arn).apply(
+        lambda a: json.dumps(
+            {
+                "Version": "2012-10-17",
+                "Statement": [
+                    {
+                        "Effect": "Allow",
+                        "Action": [
+                            "elasticfilesystem:ClientMount",
+                            "elasticfilesystem:ClientWrite",
+                            "elasticfilesystem:ClientRootAccess",
+                        ],
+                        "Resource": a["fs"],
+                        "Condition": {
+                            "StringEquals": {"elasticfilesystem:AccessPointArn": a["ap"]}
+                        },
+                    }
+                ],
+            }
+        )
+    ),
+)
+
 sky_user = random.RandomId(f"{NAME}-sky-user", byte_length=4)
 
 task = aws.ecs.TaskDefinition(
@@ -471,6 +531,16 @@ task = aws.ecs.TaskDefinition(
     ).apply(containers),
     # Earlier revisions stay registered, so `cvr-infra.sh rollback` can point the
     # service back at one without rebuilding anything.
+    volumes=[
+        {
+            "name": "sky-state",
+            "efs_volume_configuration": {
+                "file_system_id": sky_state.id,
+                "transit_encryption": "ENABLED",
+                "authorization_config": {"access_point_id": sky_state_access.id, "iam": "ENABLED"},
+            },
+        }
+    ],
     skip_destroy=True,
     tags={**tags, "release": RELEASE},
     opts=pulumi.ResourceOptions(depends_on=[logs]),
@@ -499,7 +569,7 @@ service = aws.ecs.Service(
         {"target_group_arn": targets.arn, "container_name": "api", "container_port": 8000}
     ],
     tags=tags,
-    opts=pulumi.ResourceOptions(depends_on=[listener, db]),
+    opts=pulumi.ResourceOptions(depends_on=[listener, db, *sky_state_targets]),
 )
 
 pulumi.export("url", public_url)

@@ -141,6 +141,8 @@ verify_zero() {
     --query 'length(DistributionList.Items[?Comment==`cvr research platform`] || `[]`)' --output text)"
   count "VPCs" "$(aws ec2 describe-vpcs --filters Name=tag:project,Values=cvr \
     --query 'length(Vpcs)' --output text)"
+  count "EFS filesystems" "$(aws efs describe-file-systems \
+    --query 'length(FileSystems[?Tags[?Key==`project` && Value==`cvr`]])' --output text)"
   count "ECR repositories" "$(aws ecr describe-repositories \
     --query 'length(repositories[?starts_with(repositoryName, `cvr`)])' --output text)"
   count "Cognito user pools" "$(aws cognito-idp list-user-pools --max-results 60 \
