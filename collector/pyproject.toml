@@ -1,6 +1,7 @@
 [project]
 name = "cvr-collector"
 version = "0.1.0"
+license = "Apache-2.0"
 description = "Runs on the GPU node: wraps a job's command and uploads what it produced"
 # Standard library only, and old-Python friendly: it runs straight from its wheel
 # on whatever interpreter the rented image has.
