@@ -4,6 +4,7 @@ GPU-monitoring
 /notebook/
 
 # Personal agent settings
+AGENTS.local.md
 CLAUDE.local.md
 .claude/settings.local.json
 
