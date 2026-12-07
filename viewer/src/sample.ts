@@ -32,6 +32,25 @@ export type SampleTrace = {
 
 export type SampleResults = { scorer: string; traces: SampleTrace[] };
 
+/** Whether the detector's call for a trace matched what the workload really was. */
+export type Outcome = "matched" | "missed" | "unscored";
+
+export function outcome(trace: SampleTrace): Outcome {
+  if (trace.verdict === null || trace.expected === null) return "unscored";
+  return trace.verdict === trace.expected ? "matched" : "missed";
+}
+
+export type Score = Record<Outcome, number>;
+
+export function score(results: SampleResults): Score {
+  const tally: Score = { matched: 0, missed: 0, unscored: 0 };
+  for (const trace of results.traces) tally[outcome(trace)] += 1;
+  return tally;
+}
+
+/** A job that ran the same declaration, usually on another GPU. */
+export type Sibling = { id: string; gpu: string; results: SampleResults };
+
 type SampleJob = {
   source: SampleSource;
   /** In-flight sample jobs keep their distance from the present, so they stay in flight. */
@@ -158,5 +177,24 @@ export class SampleApi implements JobsApi {
   /** Telemetry and detector output for the job's traces, when the sample has them. */
   results(id: string): SampleResults | null {
     return this.entry(id).results ?? null;
+  }
+
+  /** How many of the job's traces the detector called as expected. */
+  score(id: string): Score | null {
+    const results = this.results(id);
+    return results ? score(results) : null;
+  }
+
+  /** The jobs with results that share this job's name, itself included, by GPU. */
+  siblings(id: string): Sibling[] {
+    const name = this.entry(id).detail.name;
+    return this.entries
+      .filter((e) => e.detail.name === name && e.results)
+      .map((e) => ({
+        id: e.detail.id,
+        gpu: (e.results?.traces[0]?.gpu ?? "GPU").replace(/^NVIDIA (GeForce )?/, ""),
+        results: e.results as SampleResults,
+      }))
+      .sort((a, b) => a.gpu.localeCompare(b.gpu));
   }
 }
