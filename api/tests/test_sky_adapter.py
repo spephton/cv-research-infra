@@ -18,17 +18,23 @@ class ClusterNotUpError(Exception):
     pass
 
 
+class NoCloudAccessError(Exception):
+    pass
+
+
 class FakeSky:
     StatusRefreshMode = enum.Enum("StatusRefreshMode", ["NONE", "AUTO", "FORCE"])
     exceptions = SimpleNamespace(ClusterNotUpError=ClusterNotUpError)
 
-    def __init__(self, request="SUCCEEDED", cluster="UP", job="RUNNING", error=None):
-        self.request, self.cluster, self.job, self.error = request, cluster, job, error
+    def __init__(self, request="SUCCEEDED", cluster="UP", job="RUNNING", failure=None):
+        self.request, self.cluster, self.job, self.failure = request, cluster, job, failure
         self.calls: list[tuple] = []
         self.Task = SimpleNamespace(from_yaml_config=lambda config: config)
 
     def api_status(self, ids):
-        return [SimpleNamespace(status=self.request, status_msg="", error=self.error)]
+        # As SkyPilot 0.14.3's server sends it: the error is never included, and the
+        # field holds the JSON text "null" (`Request.readable_encode`).
+        return [SimpleNamespace(status=self.request, status_msg=None, error="null")]
 
     def status(self, names, refresh):
         self.calls.append(("status", refresh.name))
@@ -40,6 +46,9 @@ class FakeSky:
         return {1: None, 2: self.job} if self.job else {}
 
     def get(self, value):
+        # Asking for a failed request's result raises the error the request failed with.
+        if value == "req-1" and self.request == "FAILED" and self.failure:
+            raise self.failure
         return value
 
     def launch(self, task, cluster_name, **kwargs):
@@ -76,8 +85,13 @@ def test_poll_maps_skypilot_states(request_state, cluster, job, expected):
 
 
 def test_a_failed_launch_reports_skypilots_reason():
-    sky = FakeSky("FAILED", None, None, error={"message": "no A100 available on runpod"})
-    assert "no A100 available" in SkyOrchestrator(sky).poll("c", "req-1").detail
+    # The message SkyPilot gave when no provider key was set (2026-12-07), colour codes included.
+    failure = NoCloudAccessError("Cloud access is not set up. Run: \x1b[1msky check\x1b[0m")
+    status = SkyOrchestrator(FakeSky("FAILED", None, None, failure=failure)).poll("c", "req-1")
+    assert status.phase is Phase.FAILED
+    assert status.detail == (
+        "launch failed: NoCloudAccessError: Cloud access is not set up. Run: sky check"
+    )
 
 
 def test_launch_passes_the_task_through_and_secrets_stay_secrets():
