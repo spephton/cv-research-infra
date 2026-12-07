@@ -1,0 +1,4 @@
+{
+  "verdict": "ok",
+  "detail": "span 71s of 60s requested, GPU busy in 56.9% of 72 samples"
+}

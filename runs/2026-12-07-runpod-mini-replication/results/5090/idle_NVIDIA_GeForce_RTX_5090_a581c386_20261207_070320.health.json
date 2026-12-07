@@ -1,0 +1,4 @@
+{
+  "verdict": "starved",
+  "detail": "span 48s, GPU busy in 0.0% of 49 samples"
+}

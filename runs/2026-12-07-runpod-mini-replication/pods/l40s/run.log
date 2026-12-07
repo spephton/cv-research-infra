@@ -1,0 +1,280 @@
+START 2026-12-07T06:56:30Z req=requirements_v2.txt
+Mon Dec  7 06:56:30 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 550.163.01             Driver Version: 550.163.01     CUDA Version: 12.4     |
+|-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA L40S                    On  |   00000000:0D:00.0 Off |                    0 |
+| N/A   39C    P8             35W /  350W |       1MiB /  46068MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+                                                                                         
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI        PID   Type   Process name                              GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+Cloning into 'GPU-monitoring'...
+Updating files:  48% (12393/25759)Updating files:  49% (12622/25759)Updating files:  50% (12880/25759)Updating files:  51% (13138/25759)Updating files:  52% (13395/25759)Updating files:  53% (13653/25759)Updating files:  54% (13910/25759)Updating files:  55% (14168/25759)Updating files:  56% (14426/25759)Updating files:  57% (14683/25759)Updating files:  58% (14941/25759)Updating files:  59% (15198/25759)Updating files:  60% (15456/25759)Updating files:  61% (15713/25759)Updating files:  62% (15971/25759)Updating files:  63% (16229/25759)Updating files:  64% (16486/25759)Updating files:  65% (16744/25759)Updating files:  66% (17001/25759)Updating files:  67% (17259/25759)Updating files:  67% (17260/25759)Updating files:  67% (17274/25759)Updating files:  67% (17482/25759)Updating files:  68% (17517/25759)Updating files:  69% (17774/25759)Updating files:  70% (18032/25759)Updating files:  71% (18289/25759)Updating files:  72% (18547/25759)Updating files:  73% (18805/25759)Updating files:  74% (19062/25759)Updating files:  75% (19320/25759)Updating files:  76% (19577/25759)Updating files:  77% (19835/25759)Updating files:  78% (20093/25759)Updating files:  79% (20350/25759)Updating files:  80% (20608/25759)Updating files:  81% (20865/25759)Updating files:  82% (21123/25759)Updating files:  83% (21380/25759)Updating files:  84% (21638/25759)Updating files:  85% (21896/25759)Updating files:  86% (22153/25759)Updating files:  87% (22411/25759)Updating files:  88% (22668/25759)Updating files:  89% (22926/25759)Updating files:  90% (23184/25759)Updating files:  91% (23441/25759)Updating files:  91% (23519/25759)Updating files:  91% (23685/25759)Updating files:  92% (23699/25759)Updating files:  93% (23956/25759)Updating files:  94% (24214/25759)Updating files:  95% (24472/25759)Updating files:  96% (24729/25759)Updating files:  97% (24987/25759)Updating files:  98% (25244/25759)Updating files:  99% (25502/25759)Updating files:  99% (25647/25759)Updating files: 100% (25759/25759)Updating files: 100% (25759/25759), done.
+26e0048ba6eb3eb6c4c5c9e7716b75286529cdf4
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+VENV_DONE 06:58:36
+torch 2.5.1+cu121 True NVIDIA L40S
+kernel ok 64099.953125
+GPU: NVIDIA L40S
+Utilization: gpu=0% mem=0%
+Memory: used=479 MB total=46068 MB
+Power: 52.5 W
+Temp: 40 C
+=== nbody_sim 06:58:39
+Terminated
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/scientific_hpc.py --workload nbody --duration 20 --n-bodies 4096
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=22.4s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 27
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/smoke/nbody_sim_NVIDIA_L40S_70d3a1f8_20261207_065839.parquet
+============================================================
+RC nbody_sim 0
+SMOKE_OK 06:59:06
+=== nbody_sim 06:59:06
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/scientific_hpc.py --workload nbody --duration 60 --n-bodies 4096
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=62.1s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 67
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/nbody_sim_NVIDIA_L40S_472b0e07_20261207_065907.parquet
+============================================================
+RC nbody_sim 0
+=== cufft_benchmark 07:00:13
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/scientific_hpc.py --workload cufft --duration 60
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=61.8s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 66
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/cufft_benchmark_NVIDIA_L40S_9a8ef854_20261207_070013.parquet
+============================================================
+RC cufft_benchmark 0
+=== mining_ethash_proxy 07:01:19
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/mining_proxy.py --duration 60 --dag-size-mb 1024
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=62.3s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 67
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/mining_ethash_proxy_NVIDIA_L40S_4602662b_20261207_070120.parquet
+============================================================
+RC mining_ethash_proxy 0
+=== rendering_proxy 07:02:26
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/rendering_proxy.py --duration 60 --rays 32768 --bounces 4
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=62.0s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 66
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/rendering_proxy_NVIDIA_L40S_a1e91d1e_20261207_070227.parquet
+============================================================
+RC rendering_proxy 0
+=== idle 07:03:33
+----------------------------------------
+
+WARNING: Workload timed out after 45s, killing...
+----------------------------------------
+Workload finished (exit_code=-9, duration=45.0s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 49
+  Workload exit code: -9
+  Run health: starved
+  Output file: /root/out/idle_NVIDIA_L40S_f39ceaff_20261207_070333.parquet
+============================================================
+RC idle 247
+total 175392
+drwxr-xr-x  2 root root        62 Dec  7 06:58 .
+drwxr-xr-x 14 root root    204800 Dec  7 06:56 ..
+-rw-r--r--  1 root root   8855552 Dec  7 06:58 c.part
+-rw-r--r--  1 root root 170498071 Dec  7 06:58 cifar-10-python.tar.gz
+=== pytorch_resnet_cifar10 07:04:22
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python /root/GPU-monitoring/workloads/pytorch_training.py --model resnet18 --dataset cifar10 --epochs 10 --batch-size 512
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=70.1s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 75
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/pytorch_resnet_cifar10_NVIDIA_L40S_865963b5_20261207_070423.parquet
+============================================================
+RC pytorch_resnet_cifar10 0
+=== resnet50_inference 07:05:37
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/inference.py --model resnet50 --batch-size 256 --duration 60
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=65.9s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 70
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/resnet50_inference_NVIDIA_L40S_954cbea0_20261207_070538.parquet
+============================================================
+RC resnet50_inference 0
+=== adversarial_A_util_modulation 07:06:48
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/adversarial_training.py --strategy A --duration 60 --sleep-min 0.1 --sleep-max 0.5
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=65.1s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 70
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/adversarial_A_util_modulation_NVIDIA_L40S_ec0b21e2_20261207_070648.parquet
+============================================================
+RC adversarial_A_util_modulation 0
+=== adversarial_composite_40 07:07:58
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/adversarial_composite.py --idle-fraction 0.4 --duration 60
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=65.2s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 70
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/adversarial_composite_40_NVIDIA_L40S_905271f8_20261207_070758.parquet
+============================================================
+RC adversarial_composite_40 0
+=== adversarial_H_mimicry_mining 07:09:07
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/adversarial_round2.py --strategy H --duration 60 --target mining
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=65.4s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 70
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/adversarial_H_mimicry_mining_NVIDIA_L40S_c9c24e51_20261207_070908.parquet
+============================================================
+RC adversarial_H_mimicry_mining 0
+=== adversarial_K_online_learning 07:10:17
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/adversarial_round3.py --strategy K --duration 60 --batch-size 128
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=65.2s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 70
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/adversarial_K_online_learning_NVIDIA_L40S_736ab0ec_20261207_071018.parquet
+============================================================
+RC adversarial_K_online_learning 0
+=== adversarial_L_diluted_10 07:11:27
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/adversarial_round3.py --strategy L --duration 60 --dilution 10 --batch-size 128
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=66.3s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 70
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/adversarial_L_diluted_10_NVIDIA_L40S_16a05581_20261207_071128.parquet
+============================================================
+RC adversarial_L_diluted_10 0
+=== adversarial_N_grad_accum_8 07:12:38
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/adversarial_round4.py --strategy N --accum-steps 8 --duration 60
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=65.6s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 70
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/adversarial_N_grad_accum_8_NVIDIA_L40S_6562f245_20261207_071239.parquet
+============================================================
+RC adversarial_N_grad_accum_8 0

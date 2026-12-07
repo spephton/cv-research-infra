@@ -1,0 +1,279 @@
+START 2026-12-07T07:00:38Z req=requirements_v2.txt
+Mon Dec  7 07:00:38 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 595.112.07             Driver Version: 595.112.07     CUDA Version: 13.2     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 4090        On  |   00000000:1B:00.0 Off |                  Off |
+|  0%   33C    P8             12W /  450W |       1MiB /  24564MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+Cloning into 'GPU-monitoring'...
+Updating files:  22% (5809/25759)Updating files:  23% (5925/25759)Updating files:  24% (6183/25759)Updating files:  25% (6440/25759)Updating files:  26% (6698/25759)Updating files:  27% (6955/25759)Updating files:  28% (7213/25759)Updating files:  29% (7471/25759)Updating files:  30% (7728/25759)Updating files:  31% (7986/25759)Updating files:  32% (8243/25759)Updating files:  33% (8501/25759)Updating files:  34% (8759/25759)Updating files:  35% (9016/25759)Updating files:  36% (9274/25759)Updating files:  37% (9531/25759)Updating files:  38% (9789/25759)Updating files:  39% (10047/25759)Updating files:  40% (10304/25759)Updating files:  41% (10562/25759)Updating files:  42% (10819/25759)Updating files:  43% (11077/25759)Updating files:  44% (11334/25759)Updating files:  45% (11592/25759)Updating files:  46% (11850/25759)Updating files:  47% (12107/25759)Updating files:  48% (12365/25759)Updating files:  49% (12622/25759)Updating files:  50% (12880/25759)Updating files:  51% (13138/25759)Updating files:  52% (13395/25759)Updating files:  53% (13653/25759)Updating files:  54% (13910/25759)Updating files:  55% (14168/25759)Updating files:  56% (14426/25759)Updating files:  57% (14683/25759)Updating files:  57% (14908/25759)Updating files:  58% (14941/25759)Updating files:  59% (15198/25759)Updating files:  60% (15456/25759)Updating files:  61% (15713/25759)Updating files:  62% (15971/25759)Updating files:  63% (16229/25759)Updating files:  64% (16486/25759)Updating files:  65% (16744/25759)Updating files:  66% (17001/25759)Updating files:  67% (17259/25759)Updating files:  67% (17261/25759)Updating files:  67% (17274/25759)Updating files:  67% (17473/25759)Updating files:  68% (17517/25759)Updating files:  69% (17774/25759)Updating files:  70% (18032/25759)Updating files:  71% (18289/25759)Updating files:  72% (18547/25759)Updating files:  73% (18805/25759)Updating files:  74% (19062/25759)Updating files:  75% (19320/25759)Updating files:  76% (19577/25759)Updating files:  77% (19835/25759)Updating files:  78% (20093/25759)Updating files:  79% (20350/25759)Updating files:  80% (20608/25759)Updating files:  81% (20865/25759)Updating files:  82% (21123/25759)Updating files:  83% (21380/25759)Updating files:  84% (21638/25759)Updating files:  85% (21896/25759)Updating files:  86% (22153/25759)Updating files:  87% (22411/25759)Updating files:  87% (22531/25759)Updating files:  88% (22668/25759)Updating files:  89% (22926/25759)Updating files:  90% (23184/25759)Updating files:  91% (23441/25759)Updating files:  91% (23576/25759)Updating files:  92% (23699/25759)Updating files:  93% (23956/25759)Updating files:  94% (24214/25759)Updating files:  95% (24472/25759)Updating files:  95% (24696/25759)Updating files:  96% (24729/25759)Updating files:  97% (24987/25759)Updating files:  98% (25244/25759)Updating files:  99% (25502/25759)Updating files: 100% (25759/25759)Updating files: 100% (25759/25759), done.
+26e0048ba6eb3eb6c4c5c9e7716b75286529cdf4
+CIFAR_DONE 07:01:05
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+VENV_DONE 07:03:23
+torch 2.5.1+cu121 True NVIDIA GeForce RTX 4090
+kernel ok -95699.953125
+GPU: NVIDIA GeForce RTX 4090
+Utilization: gpu=0% mem=0%
+Memory: used=482 MB total=24564 MB
+Power: 29.1 W
+Temp: 31 C
+=== nbody_sim 07:03:27
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/scientific_hpc.py --workload nbody --duration 20 --n-bodies 4096
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=23.4s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 28
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/smoke/nbody_sim_NVIDIA_GeForce_RTX_4090_55de8268_20261207_070328.parquet
+============================================================
+RC nbody_sim 0
+SMOKE_OK 07:03:55
+=== nbody_sim 07:03:55
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/scientific_hpc.py --workload nbody --duration 60 --n-bodies 4096
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=62.9s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 67
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/nbody_sim_NVIDIA_GeForce_RTX_4090_35a7dbb9_20261207_070356.parquet
+============================================================
+RC nbody_sim 0
+=== cufft_benchmark 07:05:03
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/scientific_hpc.py --workload cufft --duration 60
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=62.9s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 67
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/cufft_benchmark_NVIDIA_GeForce_RTX_4090_b19464af_20261207_070504.parquet
+============================================================
+RC cufft_benchmark 0
+=== mining_ethash_proxy 07:06:11
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/mining_proxy.py --duration 60 --dag-size-mb 1024
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=63.1s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 68
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/mining_ethash_proxy_NVIDIA_GeForce_RTX_4090_c5282106_20261207_070612.parquet
+============================================================
+RC mining_ethash_proxy 0
+=== rendering_proxy 07:07:19
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/rendering_proxy.py --duration 60 --rays 32768 --bounces 4
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=62.6s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 67
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/rendering_proxy_NVIDIA_GeForce_RTX_4090_17a74482_20261207_070720.parquet
+============================================================
+RC rendering_proxy 0
+=== idle 07:08:26
+----------------------------------------
+
+WARNING: Workload timed out after 45s, killing...
+----------------------------------------
+Workload finished (exit_code=-9, duration=45.0s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 49
+  Workload exit code: -9
+  Run health: starved
+  Output file: /root/out/idle_NVIDIA_GeForce_RTX_4090_a2e74654_20261207_070827.parquet
+============================================================
+RC idle 247
+total 166740
+drwxr-xr-x  2 root root        36 Dec  7 07:01 .
+drwxr-xr-x 14 root root    204800 Dec  7 07:00 ..
+-rw-r--r--  1 root root 170498071 Dec  7 07:01 cifar-10-python.tar.gz
+=== pytorch_resnet_cifar10 07:09:16
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python /root/GPU-monitoring/workloads/pytorch_training.py --model resnet18 --dataset cifar10 --epochs 10 --batch-size 512
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=88.5s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 93
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/pytorch_resnet_cifar10_NVIDIA_GeForce_RTX_4090_c5b636a5_20261207_070917.parquet
+============================================================
+RC pytorch_resnet_cifar10 0
+=== resnet50_inference 07:10:50
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/inference.py --model resnet50 --batch-size 256 --duration 60
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=67.4s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 72
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/resnet50_inference_NVIDIA_GeForce_RTX_4090_d5eea514_20261207_071050.parquet
+============================================================
+RC resnet50_inference 0
+=== adversarial_A_util_modulation 07:12:02
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/adversarial_training.py --strategy A --duration 60 --sleep-min 0.1 --sleep-max 0.5
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=66.3s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 71
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/adversarial_A_util_modulation_NVIDIA_GeForce_RTX_4090_9c797364_20261207_071203.parquet
+============================================================
+RC adversarial_A_util_modulation 0
+=== adversarial_composite_40 07:13:13
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/adversarial_composite.py --idle-fraction 0.4 --duration 60
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=65.9s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 70
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/adversarial_composite_40_NVIDIA_GeForce_RTX_4090_fad1c6fa_20261207_071314.parquet
+============================================================
+RC adversarial_composite_40 0
+=== adversarial_H_mimicry_mining 07:14:24
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/adversarial_round2.py --strategy H --duration 60 --target mining
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=65.9s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 70
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/adversarial_H_mimicry_mining_NVIDIA_GeForce_RTX_4090_6b23518e_20261207_071425.parquet
+============================================================
+RC adversarial_H_mimicry_mining 0
+=== adversarial_K_online_learning 07:15:35
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/adversarial_round3.py --strategy K --duration 60 --batch-size 128
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=66.2s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 71
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/adversarial_K_online_learning_NVIDIA_GeForce_RTX_4090_b6e55ff8_20261207_071535.parquet
+============================================================
+RC adversarial_K_online_learning 0
+=== adversarial_L_diluted_10 07:16:46
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/adversarial_round3.py --strategy L --duration 60 --dilution 10 --batch-size 128
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=66.4s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 71
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/adversarial_L_diluted_10_NVIDIA_GeForce_RTX_4090_57588a47_20261207_071646.parquet
+============================================================
+RC adversarial_L_diluted_10 0
+=== adversarial_N_grad_accum_8 07:17:57
+
+Launching workload: /root/GPU-monitoring/.venv/bin/python workloads/adversarial_round4.py --strategy N --accum-steps 8 --duration 60
+----------------------------------------
+----------------------------------------
+Workload finished (exit_code=0, duration=66.0s)
+Collecting post-workload cooldown (2s)...
+
+============================================================
+Run Summary
+============================================================
+  Samples collected: 70
+  Workload exit code: 0
+  Run health: ok
+  Output file: /root/out/adversarial_N_grad_accum_8_NVIDIA_GeForce_RTX_4090_57bdd6ae_20261207_071758.parquet
+============================================================
+RC adversarial_N_grad_accum_8 0

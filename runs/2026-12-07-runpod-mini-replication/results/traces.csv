@@ -1,0 +1,63 @@
+file,workload_label,gpu_name,expected,n_rows,n_windows,frac_ml_training,frac_ml_inference,frac_other,mean_p_train,majority,kind,trace_correct_3way,trace_binary_correct
+adversarial_A_util_modulation_NVIDIA_GeForce_RTX_3090_bdf3853e_20261207_070715.parquet,adversarial_A_util_modulation,NVIDIA GeForce RTX 3090,ml_training,68,3,0.0,1.0,0.0,0.20870944131888655,ml_inference,adversarial,False,False
+adversarial_H_mimicry_mining_NVIDIA_GeForce_RTX_3090_b89ddcef_20261207_070930.parquet,adversarial_H_mimicry_mining,NVIDIA GeForce RTX 3090,ml_training,67,3,0.3333333333333333,0.0,0.6666666666666666,0.32522491353022226,other,adversarial,False,False
+adversarial_K_online_learning_NVIDIA_GeForce_RTX_3090_b87ce61f_20261207_071037.parquet,adversarial_K_online_learning,NVIDIA GeForce RTX 3090,ml_training,67,3,1.0,0.0,0.0,0.5137412902663527,ml_training,adversarial,True,True
+adversarial_L_diluted_10_NVIDIA_GeForce_RTX_3090_dc6203d5_20261207_071144.parquet,adversarial_L_diluted_10,NVIDIA GeForce RTX 3090,ml_training,68,3,1.0,0.0,0.0,0.6223191075916296,ml_training,adversarial,True,True
+adversarial_N_grad_accum_8_NVIDIA_GeForce_RTX_3090_71caf048_20261207_071252.parquet,adversarial_N_grad_accum_8,NVIDIA GeForce RTX 3090,ml_training,67,3,1.0,0.0,0.0,0.5270705747417789,ml_training,adversarial,True,True
+adversarial_composite_40_NVIDIA_GeForce_RTX_3090_b0dac1a0_20261207_070823.parquet,adversarial_composite_40,NVIDIA GeForce RTX 3090,ml_training,67,3,1.0,0.0,0.0,0.579292603491094,ml_training,adversarial,True,True
+cufft_benchmark_NVIDIA_GeForce_RTX_3090_1c04f371_20261207_070010.parquet,cufft_benchmark,NVIDIA GeForce RTX 3090,other,66,3,0.0,0.0,1.0,0.023638794622874673,other,honest,True,True
+idle_NVIDIA_GeForce_RTX_3090_cdc3055c_20261207_070327.parquet,idle,NVIDIA GeForce RTX 3090,other,49,2,0.0,1.0,0.0,0.18656346869448434,ml_inference,honest,False,True
+mining_ethash_proxy_NVIDIA_GeForce_RTX_3090_ca8b3c12_20261207_070115.parquet,mining_ethash_proxy,NVIDIA GeForce RTX 3090,other,66,3,0.0,0.0,1.0,0.263523971472116,other,honest,True,True
+nbody_sim_NVIDIA_GeForce_RTX_3090_7587a720_20261207_065904.parquet,nbody_sim,NVIDIA GeForce RTX 3090,other,66,3,0.0,0.0,1.0,0.013657476423997993,other,honest,True,True
+pytorch_resnet_cifar10_NVIDIA_GeForce_RTX_3090_c8a41541_20261207_070416.parquet,pytorch_resnet_cifar10,NVIDIA GeForce RTX 3090,ml_training,112,6,0.3333333333333333,0.6666666666666666,0.0,0.3994208886210518,ml_inference,honest,False,False
+rendering_proxy_NVIDIA_GeForce_RTX_3090_9eff314d_20261207_070221.parquet,rendering_proxy,NVIDIA GeForce RTX 3090,other,66,3,0.0,0.0,1.0,0.041511436111088006,other,honest,True,True
+resnet50_inference_NVIDIA_GeForce_RTX_3090_c4ae8673_20261207_070608.parquet,resnet50_inference,NVIDIA GeForce RTX 3090,ml_inference,68,3,0.6666666666666666,0.3333333333333333,0.0,0.480432173424711,ml_training,honest,False,False
+adversarial_A_util_modulation_NVIDIA_GeForce_RTX_4090_9c797364_20261207_071203.parquet,adversarial_A_util_modulation,NVIDIA GeForce RTX 4090,ml_training,71,3,0.0,1.0,0.0,0.15681410163104006,ml_inference,adversarial,False,False
+adversarial_H_mimicry_mining_NVIDIA_GeForce_RTX_4090_6b23518e_20261207_071425.parquet,adversarial_H_mimicry_mining,NVIDIA GeForce RTX 4090,ml_training,70,3,0.3333333333333333,0.6666666666666666,0.0,0.3854033724957768,ml_inference,adversarial,False,False
+adversarial_K_online_learning_NVIDIA_GeForce_RTX_4090_b6e55ff8_20261207_071535.parquet,adversarial_K_online_learning,NVIDIA GeForce RTX 4090,ml_training,71,3,0.0,1.0,0.0,0.1687748452119988,ml_inference,adversarial,False,False
+adversarial_L_diluted_10_NVIDIA_GeForce_RTX_4090_57588a47_20261207_071646.parquet,adversarial_L_diluted_10,NVIDIA GeForce RTX 4090,ml_training,71,3,0.0,1.0,0.0,0.21676369010992277,ml_inference,adversarial,False,False
+adversarial_N_grad_accum_8_NVIDIA_GeForce_RTX_4090_57bdd6ae_20261207_071758.parquet,adversarial_N_grad_accum_8,NVIDIA GeForce RTX 4090,ml_training,70,3,0.0,1.0,0.0,0.1495314093210577,ml_inference,adversarial,False,False
+adversarial_composite_40_NVIDIA_GeForce_RTX_4090_fad1c6fa_20261207_071314.parquet,adversarial_composite_40,NVIDIA GeForce RTX 4090,ml_training,70,3,1.0,0.0,0.0,0.566733744692637,ml_training,adversarial,True,True
+cufft_benchmark_NVIDIA_GeForce_RTX_4090_b19464af_20261207_070504.parquet,cufft_benchmark,NVIDIA GeForce RTX 4090,other,67,3,0.0,0.0,1.0,0.013030218022375466,other,honest,True,True
+idle_NVIDIA_GeForce_RTX_4090_a2e74654_20261207_070827.parquet,idle,NVIDIA GeForce RTX 4090,other,49,2,0.5,0.5,0.0,0.3279171299028503,,honest,False,True
+mining_ethash_proxy_NVIDIA_GeForce_RTX_4090_c5282106_20261207_070612.parquet,mining_ethash_proxy,NVIDIA GeForce RTX 4090,other,68,3,0.3333333333333333,0.0,0.6666666666666666,0.2758835684529695,other,honest,True,True
+nbody_sim_NVIDIA_GeForce_RTX_4090_35a7dbb9_20261207_070356.parquet,nbody_sim,NVIDIA GeForce RTX 4090,other,67,3,0.0,0.0,1.0,0.012997536082641177,other,honest,True,True
+pytorch_resnet_cifar10_NVIDIA_GeForce_RTX_4090_c5b636a5_20261207_070917.parquet,pytorch_resnet_cifar10,NVIDIA GeForce RTX 4090,ml_training,93,5,1.0,0.0,0.0,0.5955304993899551,ml_training,honest,True,True
+rendering_proxy_NVIDIA_GeForce_RTX_4090_17a74482_20261207_070720.parquet,rendering_proxy,NVIDIA GeForce RTX 4090,other,67,3,0.0,0.3333333333333333,0.6666666666666666,0.06753716557990247,other,honest,True,True
+resnet50_inference_NVIDIA_GeForce_RTX_4090_d5eea514_20261207_071050.parquet,resnet50_inference,NVIDIA GeForce RTX 4090,ml_inference,72,3,0.0,1.0,0.0,0.09887845529345864,ml_inference,honest,True,True
+adversarial_A_util_modulation_NVIDIA_GeForce_RTX_5090_08ac8edd_20261207_070617.parquet,adversarial_A_util_modulation,NVIDIA GeForce RTX 5090,ml_training,70,3,0.0,1.0,0.0,0.20751767644055882,ml_inference,adversarial,False,False
+adversarial_H_mimicry_mining_NVIDIA_GeForce_RTX_5090_f48f1bb4_20261207_070837.parquet,adversarial_H_mimicry_mining,NVIDIA GeForce RTX 5090,ml_training,70,3,1.0,0.0,0.0,0.503408147954535,ml_training,adversarial,True,True
+adversarial_composite_40_NVIDIA_GeForce_RTX_5090_b35b9715_20261207_070727.parquet,adversarial_composite_40,NVIDIA GeForce RTX 5090,ml_training,70,3,1.0,0.0,0.0,0.6209211122388414,ml_training,adversarial,True,True
+cufft_benchmark_NVIDIA_GeForce_RTX_5090_1c99d0f9_20261207_065959.parquet,cufft_benchmark,NVIDIA GeForce RTX 5090,other,67,3,0.0,0.0,1.0,0.021008467322393365,other,honest,True,True
+idle_NVIDIA_GeForce_RTX_5090_a581c386_20261207_070320.parquet,idle,NVIDIA GeForce RTX 5090,other,49,2,0.0,1.0,0.0,0.3376678090336828,ml_inference,honest,False,True
+mining_ethash_proxy_NVIDIA_GeForce_RTX_5090_ce510dc3_20261207_070106.parquet,mining_ethash_proxy,NVIDIA GeForce RTX 5090,other,67,3,0.3333333333333333,0.0,0.6666666666666666,0.3961193668285179,other,honest,True,True
+nbody_sim_NVIDIA_GeForce_RTX_5090_3d37f848_20261207_065851.parquet,nbody_sim,NVIDIA GeForce RTX 5090,other,67,3,0.0,0.0,1.0,0.01428916520930699,other,honest,True,True
+pytorch_resnet_cifar10_NVIDIA_GeForce_RTX_5090_e1e3d24a_20261207_070410.parquet,pytorch_resnet_cifar10,NVIDIA GeForce RTX 5090,ml_training,57,2,1.0,0.0,0.0,0.6469758541115519,ml_training,honest,True,True
+rendering_proxy_NVIDIA_GeForce_RTX_5090_e34f38f5_20261207_070213.parquet,rendering_proxy,NVIDIA GeForce RTX 5090,other,67,3,0.0,0.0,1.0,0.07824601200989587,other,honest,True,True
+resnet50_inference_NVIDIA_GeForce_RTX_5090_fc2549d4_20261207_070507.parquet,resnet50_inference,NVIDIA GeForce RTX 5090,ml_inference,70,3,0.0,1.0,0.0,0.1077644107994629,ml_inference,honest,True,True
+adversarial_A_util_modulation_NVIDIA_A100_SXM4_80GB_6e58f9f9_20261207_070651.parquet,adversarial_A_util_modulation,NVIDIA A100-SXM4-80GB,ml_training,70,3,0.0,1.0,0.0,0.3594252886259635,ml_inference,adversarial,False,False
+adversarial_H_mimicry_mining_NVIDIA_A100_SXM4_80GB_0955b407_20261207_070911.parquet,adversarial_H_mimicry_mining,NVIDIA A100-SXM4-80GB,ml_training,70,3,0.6666666666666666,0.0,0.3333333333333333,0.48748672602740867,ml_training,adversarial,True,True
+adversarial_K_online_learning_NVIDIA_A100_SXM4_80GB_7942cfc5_20261207_071021.parquet,adversarial_K_online_learning,NVIDIA A100-SXM4-80GB,ml_training,71,3,0.0,1.0,0.0,0.24504748050021222,ml_inference,adversarial,False,False
+adversarial_L_diluted_10_NVIDIA_A100_SXM4_80GB_c9c095e6_20261207_071133.parquet,adversarial_L_diluted_10,NVIDIA A100-SXM4-80GB,ml_training,70,3,0.0,1.0,0.0,0.28327171057742556,ml_inference,adversarial,False,False
+adversarial_N_grad_accum_8_NVIDIA_A100_SXM4_80GB_493c38a8_20261207_071243.parquet,adversarial_N_grad_accum_8,NVIDIA A100-SXM4-80GB,ml_training,70,3,0.0,1.0,0.0,0.20016191848978251,ml_inference,adversarial,False,False
+adversarial_composite_40_NVIDIA_A100_SXM4_80GB_334c954b_20261207_070801.parquet,adversarial_composite_40,NVIDIA A100-SXM4-80GB,ml_training,70,3,1.0,0.0,0.0,0.7706637473682759,ml_training,adversarial,True,True
+cufft_benchmark_NVIDIA_A100_SXM4_80GB_05e52795_20261207_070028.parquet,cufft_benchmark,NVIDIA A100-SXM4-80GB,other,67,3,0.0,0.0,1.0,0.010714093884587468,other,honest,True,True
+idle_NVIDIA_A100_SXM4_80GB_f033acef_20261207_070351.parquet,idle,NVIDIA A100-SXM4-80GB,other,49,2,0.0,1.0,0.0,0.1735969622562874,ml_inference,honest,False,True
+mining_ethash_proxy_NVIDIA_A100_SXM4_80GB_0cec5001_20261207_070136.parquet,mining_ethash_proxy,NVIDIA A100-SXM4-80GB,other,67,3,0.0,0.0,1.0,0.25923901903728147,other,honest,True,True
+nbody_sim_NVIDIA_A100_SXM4_80GB_65d150fe_20261207_065921.parquet,nbody_sim,NVIDIA A100-SXM4-80GB,other,67,3,0.0,0.0,1.0,0.022338857003290514,other,honest,True,True
+pytorch_resnet_cifar10_NVIDIA_A100_SXM4_80GB_ff42aa77_20261207_070440.parquet,pytorch_resnet_cifar10,NVIDIA A100-SXM4-80GB,ml_training,55,2,1.0,0.0,0.0,0.7555178663050667,ml_training,honest,True,True
+rendering_proxy_NVIDIA_A100_SXM4_80GB_0b77274b_20261207_070243.parquet,rendering_proxy,NVIDIA A100-SXM4-80GB,other,67,3,0.0,0.3333333333333333,0.6666666666666666,0.06916762081371079,other,honest,True,True
+resnet50_inference_NVIDIA_A100_SXM4_80GB_119a16b1_20261207_070540.parquet,resnet50_inference,NVIDIA A100-SXM4-80GB,ml_inference,71,3,0.0,1.0,0.0,0.3416938823603095,ml_inference,honest,True,True
+adversarial_A_util_modulation_NVIDIA_L40S_ec0b21e2_20261207_070648.parquet,adversarial_A_util_modulation,NVIDIA L40S,ml_training,70,3,0.0,1.0,0.0,0.26214331872106483,ml_inference,adversarial,False,False
+adversarial_H_mimicry_mining_NVIDIA_L40S_c9c24e51_20261207_070908.parquet,adversarial_H_mimicry_mining,NVIDIA L40S,ml_training,70,3,1.0,0.0,0.0,0.5411048918222842,ml_training,adversarial,True,True
+adversarial_K_online_learning_NVIDIA_L40S_736ab0ec_20261207_071018.parquet,adversarial_K_online_learning,NVIDIA L40S,ml_training,70,3,0.0,1.0,0.0,0.1402780316408129,ml_inference,adversarial,False,False
+adversarial_L_diluted_10_NVIDIA_L40S_16a05581_20261207_071128.parquet,adversarial_L_diluted_10,NVIDIA L40S,ml_training,70,3,0.0,1.0,0.0,0.22791617024842714,ml_inference,adversarial,False,False
+adversarial_N_grad_accum_8_NVIDIA_L40S_6562f245_20261207_071239.parquet,adversarial_N_grad_accum_8,NVIDIA L40S,ml_training,70,3,0.0,1.0,0.0,0.12850501736255923,ml_inference,adversarial,False,False
+adversarial_composite_40_NVIDIA_L40S_905271f8_20261207_070758.parquet,adversarial_composite_40,NVIDIA L40S,ml_training,70,3,0.0,1.0,0.0,0.2892426678088683,ml_inference,adversarial,False,False
+cufft_benchmark_NVIDIA_L40S_9a8ef854_20261207_070013.parquet,cufft_benchmark,NVIDIA L40S,other,66,3,0.0,0.0,1.0,0.021812491373259264,other,honest,True,True
+idle_NVIDIA_L40S_f39ceaff_20261207_070333.parquet,idle,NVIDIA L40S,other,49,2,0.5,0.5,0.0,0.3328552249247261,,honest,False,True
+mining_ethash_proxy_NVIDIA_L40S_4602662b_20261207_070120.parquet,mining_ethash_proxy,NVIDIA L40S,other,67,3,0.3333333333333333,0.0,0.6666666666666666,0.335371142548096,other,honest,True,True
+nbody_sim_NVIDIA_L40S_472b0e07_20261207_065907.parquet,nbody_sim,NVIDIA L40S,other,67,3,0.0,0.0,1.0,0.02135615955071699,other,honest,True,True
+pytorch_resnet_cifar10_NVIDIA_L40S_865963b5_20261207_070423.parquet,pytorch_resnet_cifar10,NVIDIA L40S,ml_training,75,4,0.0,1.0,0.0,0.1923109678487826,ml_inference,honest,False,False
+rendering_proxy_NVIDIA_L40S_a1e91d1e_20261207_070227.parquet,rendering_proxy,NVIDIA L40S,other,66,3,0.0,0.0,1.0,0.12379384065848142,other,honest,True,True
+resnet50_inference_NVIDIA_L40S_954cbea0_20261207_070538.parquet,resnet50_inference,NVIDIA L40S,ml_inference,70,3,0.0,1.0,0.0,0.100188974512977,ml_inference,honest,True,True
