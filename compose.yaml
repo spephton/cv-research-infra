@@ -13,14 +13,27 @@ services:
       interval: 2s
       retries: 30
 
+  # Creates SkyPilot's own database and role and exits, as in the deployment.
+  skypilot-db:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    command: ["cvr-api-provision-skypilot-db"]
+    environment:
+      CVR_DATABASE_URL: postgresql+psycopg://cvr:cvr-local-only@db/cvr
+      SKYPILOT_DB_CONNECTION_URI: postgresql://skypilot:skypilot-local-only@db/skypilot
+    depends_on:
+      db: { condition: service_healthy }
+
   skypilot:
     build: ./skypilot
     environment:
-      SKYPILOT_DB_CONNECTION_URI: postgresql://cvr:cvr-local-only@db/cvr
+      SKYPILOT_DB_CONNECTION_URI: postgresql://skypilot:skypilot-local-only@db/skypilot
       RUNPOD_API_KEY: ${RUNPOD_API_KEY:-unset}
       VAST_API_KEY: ${VAST_API_KEY:-unset}
     depends_on:
       db: { condition: service_healthy }
+      skypilot-db: { condition: service_completed_successfully }
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:46580/api/health || exit 1"]
       interval: 5s

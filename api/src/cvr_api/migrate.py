@@ -3,8 +3,8 @@
 The schema changes only through numbered migrations in ``migrations/versions``.
 ``cvr-api-migrate upgrade`` applies them; the deployment runs it before the API starts.
 
-SkyPilot keeps its tables, and its own Alembic version tables, in the same database.
-Ours are told apart by the ``cvr_`` prefix, and our version table has its own name.
+Only tables with the ``cvr_`` prefix are ours, and our version table has its own
+name, so anything else that ends up in the database is left alone.
 """
 
 import argparse

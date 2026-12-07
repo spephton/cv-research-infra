@@ -24,7 +24,7 @@ class Base(DeclarativeBase):
     pass
 
 
-# Tables are prefixed because SkyPilot keeps its own tables in the same database.
+# Tables are prefixed so they are easy to tell apart from anything else in the database.
 
 
 class Job(Base):

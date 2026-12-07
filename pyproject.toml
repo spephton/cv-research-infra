@@ -39,8 +39,10 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"**/tests/**" = ["S105", "S106", "S108", "S310", "S608"]
-"api/src/cvr_api/app.py" = ["B008"]  # FastAPI's Depends() in defaults is the framework's idiom
+"**/tests/**" = ["S105", "S106", "S107", "S108", "S310", "S608"]
+"api/src/cvr_api/app.py" = ["B008"]
+# Role and database names cannot be bound parameters; they are quoted by the dialect.
+"api/src/cvr_api/provision.py" = ["S608"]  # FastAPI's Depends() in defaults is the framework's idiom
 
 [tool.pytest.ini_options]
 testpaths = ["api/tests", "cli/tests", "collector/tests"]
