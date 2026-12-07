@@ -202,3 +202,11 @@ pre {
   background: var(--panel);
   color: var(--text);
 }
+
+.sample-note {
+  margin: 0.5rem 0;
+  padding: 0.4rem 0.6rem;
+  border-left: 3px solid currentColor;
+  opacity: 0.75;
+  font-size: 0.9em;
+}

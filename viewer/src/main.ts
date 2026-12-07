@@ -1,5 +1,9 @@
-import { Api, type JobDetail, type JobSummary } from "./api";
+import { Api, type JobDetail, type JobSummary, type JobsApi } from "./api";
 import { ensureToken, signOut } from "./auth";
+import type { SampleJob } from "./sample";
+
+/** Sample mode (`pnpm dev:sample`) shows the jobs in sample/jobs.json and needs no API. */
+const SAMPLE = import.meta.env.VITE_SAMPLE === "1";
 
 type Child = Node | string | null | undefined | false;
 
@@ -56,7 +60,7 @@ function badge(job: JobSummary): HTMLElement {
   return h("span", { class: `badge ${job.state}` }, job.state.replace("_", " "));
 }
 
-function jobsTable(api: Api): HTMLElement {
+function jobsTable(api: JobsApi): HTMLElement {
   const rows = view.jobs.filter(FILTERS[view.filter]).map((job) =>
     h(
       "tr",
@@ -95,11 +99,12 @@ function jobsTable(api: Api): HTMLElement {
   );
 }
 
-function detailPanel(api: Api): HTMLElement | null {
+function detailPanel(api: JobsApi): HTMLElement | null {
   const job = view.detail;
   if (!job) return null;
   const ended = ["succeeded", "failed", "cancelled"].includes(job.state);
   const facts = job.host_facts?.nvidia_smi_gpus ?? job.host_facts?.platform;
+  const sample = (job as Partial<SampleJob>).sample;
   return h(
     "section",
     { class: "detail" },
@@ -123,6 +128,7 @@ function detailPanel(api: Api): HTMLElement | null {
         ),
     ),
     job.attention && h("p", { class: "attention" }, job.attention),
+    sample && h("p", { class: "sample-note" }, sample.note),
     job.reason && h("p", {}, h("strong", {}, "Reason: "), job.reason),
     h(
       "dl",
@@ -166,7 +172,7 @@ function detailPanel(api: Api): HTMLElement | null {
   );
 }
 
-function render(api: Api): void {
+function render(api: JobsApi): void {
   const filters = (Object.keys(FILTERS) as Filter[]).map((name) =>
     h(
       "button",
@@ -191,22 +197,29 @@ function render(api: Api): void {
         { class: "user" },
         view.user,
         " ",
-        h("button", { class: "link", click: signOut }, "sign out"),
+        !SAMPLE && h("button", { class: "link", click: signOut }, "sign out"),
       ),
     ),
+    SAMPLE
+      ? h(
+          "p",
+          { class: "sample-note" },
+          "Sample data. Each job says whether it is a real platform job, a manual run shown as a job, or invented.",
+        )
+      : "",
     view.error ? h("p", { class: "attention" }, view.error) : "",
     h("main", {}, jobsTable(api), detailPanel(api)),
   );
 }
 
-async function select(api: Api, id: string): Promise<void> {
+async function select(api: JobsApi, id: string): Promise<void> {
   view.selected = id;
   view.detail = null;
   view.logs = "";
   await refresh(api);
 }
 
-async function refresh(api: Api): Promise<void> {
+async function refresh(api: JobsApi): Promise<void> {
   try {
     view.jobs = await api.jobs();
     if (view.selected) {
@@ -251,7 +264,9 @@ async function askForToken(): Promise<string> {
 }
 
 async function start(): Promise<void> {
-  const api = new Api(await ensureToken(askForToken));
+  const api: JobsApi = SAMPLE
+    ? await (await import("./sample")).SampleApi.load()
+    : new Api(await ensureToken(askForToken));
   view.user = (await api.me()).user;
   await refresh(api);
   setInterval(() => void refresh(api), 5000);
