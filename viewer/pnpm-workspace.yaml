@@ -1,0 +1,3 @@
+# esbuild (Vite's bundler) needs its install script; nothing else may run one.
+allowBuilds:
+  esbuild: true

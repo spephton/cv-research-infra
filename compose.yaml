@@ -1,0 +1,57 @@
+# The deployment's shape on one machine: Postgres, SkyPilot's API server and our API.
+#   docker compose up --build        then open http://127.0.0.1:8000  (token: dev)
+# Set CVR_ORCHESTRATOR=local to run jobs as subprocesses and rent nothing.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: cvr
+      POSTGRES_PASSWORD: cvr-local-only
+      POSTGRES_DB: cvr
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cvr"]
+      interval: 2s
+      retries: 30
+
+  skypilot:
+    build: ./skypilot
+    environment:
+      SKYPILOT_DB_CONNECTION_URI: postgresql://cvr:cvr-local-only@db/cvr
+      RUNPOD_API_KEY: ${RUNPOD_API_KEY:-unset}
+      VAST_API_KEY: ${VAST_API_KEY:-unset}
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:46580/api/health || exit 1"]
+      interval: 5s
+      retries: 60
+
+  # Applies database migrations and exits; the API waits for it, as in the deployment.
+  migrate:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    command: ["cvr-api-migrate", "upgrade"]
+    environment:
+      CVR_DATABASE_URL: postgresql+psycopg://cvr:cvr-local-only@db/cvr
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    environment:
+      CVR_DATABASE_URL: postgresql+psycopg://cvr:cvr-local-only@db/cvr
+      SKYPILOT_USER_ID: c0ffee00
+      CVR_PUBLIC_URL: http://127.0.0.1:8000
+      CVR_ORCHESTRATOR: ${CVR_ORCHESTRATOR:-sky}
+      CVR_DEV_TOKEN: dev
+      CVR_ARTIFACT_DIR: /tmp/cvr-artifacts
+      CVR_LOCAL_ORCHESTRATOR_DIR: /tmp/cvr-runs
+      SKYPILOT_API_SERVER_ENDPOINT: http://skypilot:46580
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+      skypilot: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }

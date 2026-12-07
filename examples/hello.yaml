@@ -1,0 +1,9 @@
+# The smallest job: prove a machine can be rented, report in and be torn down.
+name: hello
+resources:
+  infra: runpod
+  accelerators: A100-80GB:1
+run: |
+  mkdir -p cvr-output
+  nvidia-smi | tee cvr-output/nvidia-smi.txt
+max_runtime: 15m
