@@ -71,3 +71,7 @@ To run the API on your own machine with jobs as local subprocesses:
 ## Working with agents
 
 Agent instructions, including the full workflow for this three-checkout setup, are in [AGENTS.md](AGENTS.md). Claude Code loads them through [CLAUDE.md](CLAUDE.md). Start agent sessions from this directory.
+
+## Licence
+
+Apache License 2.0; see [LICENSE](LICENSE). [CONTRIBUTING.md](CONTRIBUTING.md) covers contributions and our policy on copyleft dependencies.

@@ -1,6 +1,7 @@
 [project]
 name = "cvr-api"
 version = "0.1.0"
+license = "Apache-2.0"
 description = "HTTP API for the research platform: owns job records and is the only client of SkyPilot"
 requires-python = ">=3.12,<3.14"
 dependencies = [
