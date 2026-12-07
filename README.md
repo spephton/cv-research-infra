@@ -91,7 +91,12 @@ Write each migration so the previous release still works on the new schema: add 
 | `up` | Deploys the checked-out commit as a release: builds images tagged with the commit, applies migrations, starts the new API and waits until `/healthz` reports that release. |
 | `releases` | Lists what has been deployed and which release is live. |
 | `rollback [revision]` | Points the service back at the previous release, or a named one, without rebuilding. |
+| `snapshot`, `snapshots` | Takes a database snapshot now, or lists the ones taken. |
 | `destroy`, `verify-zero` | Removes the stack and lists what is left. |
+
+Before deploying a release that changes a schema, `up` takes a snapshot of the database and waits for it. That means a release whose migration files differ from the live release's, or whose SkyPilot version differs, since SkyPilot migrates its own tables. `CVR_SNAPSHOT=always` or `=never` overrides this. The newest 5 are kept, and they outlive `destroy`.
+
+To go back to a snapshot, restore it to a new instance with `aws rds restore-db-instance-from-db-snapshot`, then point the two database addresses in the parameter store (`/cvr/database-url` and `/cvr/skypilot-db-uri`) at it and restart the service. This is manual and has not been rehearsed. It returns the platform's records and SkyPilot's to the same moment.
 
 If a new release never becomes healthy, including because its migration failed, ECS abandons it and restores the previous one, and `up` fails. A deploy stops the old task before starting the new one, so the API is down for a minute or two, and a job that is still launching at that moment may lose its launch (not yet tested).
 

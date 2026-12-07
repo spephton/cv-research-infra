@@ -4,9 +4,14 @@
 #   infra/cvr-infra.sh preview | up | destroy | output [name] | verify-zero
 #   infra/cvr-infra.sh releases              what has been deployed, and what is live
 #   infra/cvr-infra.sh rollback [revision]   go back to the previous (or a named) release
+#   infra/cvr-infra.sh snapshot | snapshots  take a database snapshot now | list them
 #
 # A release is a git commit. `up` builds images tagged with it, runs database
 # migrations, and waits until the new API reports that release.
+#
+# Before a release that changes a database schema, `up` first takes a snapshot of
+# the database. CVR_SNAPSHOT=always or =never overrides that choice, and
+# CVR_SNAPSHOT_KEEP (default 5) is how many of these snapshots are kept.
 #
 # Refuses to do anything unless the signed-in AWS identity is exactly the account
 # and IAM user named in infra/.env (see .env.example). Pulumi state goes to an S3
@@ -91,6 +96,68 @@ confirm_live() {  # confirm_live <release>
   die "expected release $1 at $url/healthz, got '${got:-no answer}'"
 }
 
+# ---- database snapshots ----------------------------------------------------------
+# Files whose change means a schema change: our migrations, and SkyPilot's version,
+# since SkyPilot migrates its own tables when it is upgraded.
+SCHEMA_PATHS=(../api/src/cvr_api/migrations/versions ../skypilot/Dockerfile)
+SNAPSHOT_PREFIX="cvr-pre-"
+
+db_instance() {  # prints the database's identifier, or nothing if there is none yet
+  aws rds describe-db-instances --output text --query \
+    'DBInstances[?starts_with(DBInstanceIdentifier, `cvr`)].DBInstanceIdentifier | [0]' |
+    grep -v '^None$' || true
+}
+
+# Prints why a snapshot is needed before deploying the checked-out files, or
+# nothing if it is not. When in doubt it asks for one.
+snapshot_reason() {
+  case "${CVR_SNAPSHOT:-auto}" in
+    always) echo "CVR_SNAPSHOT=always"; return ;;
+    never) return ;;
+    auto) ;;
+    *) die "CVR_SNAPSHOT must be auto, always or never" ;;
+  esac
+  local live sha
+  live="$(revision_release "$(service_field taskDefinition)" 2>/dev/null)" || live=""
+  sha="${live%%-*}"
+  if [ -z "$live" ] || [ "$live" = "None" ]; then
+    echo "cannot tell which release is live"
+  elif [ "$live" != "$sha" ]; then
+    echo "the live release was built from uncommitted files"
+  elif ! git cat-file -e "${sha}^{commit}" 2>/dev/null; then
+    echo "the live release's commit $sha is not in this checkout"
+  elif ! git diff --quiet "$sha" -- "${SCHEMA_PATHS[@]}" ||
+    [ -n "$(git status --porcelain -- "${SCHEMA_PATHS[@]}")" ]; then
+    echo "migrations or SkyPilot's version changed since the live release $sha"
+  fi
+}
+
+snapshots() {
+  aws rds describe-db-snapshots --snapshot-type manual --output text --query \
+    "sort_by(DBSnapshots[?starts_with(DBSnapshotIdentifier, \`$SNAPSHOT_PREFIX\`)], &SnapshotCreateTime)[].[DBSnapshotIdentifier,SnapshotCreateTime,Status]"
+}
+
+take_snapshot() {  # take_snapshot <release> <reason>
+  local db id keep old
+  db="$(db_instance)"
+  [ -n "$db" ] || { echo "no database yet; nothing to snapshot"; return 0; }
+  id="${SNAPSHOT_PREFIX}${1%%-*}-$(date -u +%Y%m%d%H%M%S)"
+  echo "taking database snapshot $id ($2)"
+  aws rds create-db-snapshot --db-instance-identifier "$db" --db-snapshot-identifier "$id" \
+    --tags Key=project,Value=cvr >/dev/null
+  aws rds wait db-snapshot-available --db-snapshot-identifier "$id"
+  echo "snapshot $id is ready"
+  keep="${CVR_SNAPSHOT_KEEP:-5}"
+  local names count
+  names="$(snapshots | awk '{print $1}')"   # oldest first
+  count="$(printf '%s\n' "$names" | grep -c . || true)"
+  [ "$count" -gt "$keep" ] || return 0
+  for old in $(printf '%s\n' "$names" | head -n "$((count - keep))"); do
+    echo "deleting old snapshot $old"
+    aws rds delete-db-snapshot --db-snapshot-identifier "$old" >/dev/null
+  done
+}
+
 releases() {
   local family live arns
   family="$(pulumi stack output task_family)"
@@ -147,6 +214,9 @@ verify_zero() {
     --query 'length(UserPools[?starts_with(Name, `cvr`)])' --output text)"
   echo "kept on purpose: the artifact bucket(s), the Pulumi state bucket and its KMS key"
   aws s3api list-buckets --query 'Buckets[?starts_with(Name, `cvr-`)].Name' --output text
+  echo "kept on purpose: database snapshots (billed for storage until deleted with"
+  echo "  aws rds delete-db-snapshot --db-snapshot-identifier <name>)"
+  snapshots
 }
 
 cmd="${1:-}"; shift || true
@@ -154,18 +224,24 @@ case "$cmd" in
   preview)
     bootstrap_state; select_stack
     pulumi config set cvr:release "$(release_tag)"
+    reason="$(snapshot_reason)"
+    echo "database snapshot before deploying: ${reason:-not needed}"
     pulumi preview "$@" ;;
   up)
     bootstrap_state; select_stack
     release="$(release_tag)"
     pulumi config set cvr:release "$release"
+    reason="$(snapshot_reason)"
+    if [ -n "$reason" ]; then take_snapshot "$release" "$reason"; fi
     echo "deploying release $release"
     pulumi up --yes "$@"
     confirm_live "$release" ;;
   releases) select_stack >/dev/null; releases ;;
   rollback) select_stack >/dev/null; rollback "$@" ;;
+  snapshot) take_snapshot "$(release_tag)" "asked for" ;;
+  snapshots) snapshots ;;
   destroy) select_stack; pulumi destroy --yes "$@"; verify_zero ;;
   output) select_stack >/dev/null; pulumi stack output "$@" ;;
   verify-zero) verify_zero ;;
-  *) die "usage: $0 preview | up | destroy | output [name] | verify-zero | releases | rollback [revision]" ;;
+  *) die "usage: $0 preview | up | destroy | output [name] | verify-zero | releases | rollback [revision] | snapshot | snapshots" ;;
 esac
