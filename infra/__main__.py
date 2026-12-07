@@ -167,7 +167,7 @@ sky_db_url = secret_param(
     ),
 )
 # Provider keys are set by a person, outside Pulumi, so they never enter its state:
-#   aws ssm put-parameter --overwrite --type SecureString --name /cvr/runpod-api-key --value ...
+#   scripts/set-skypilot-secret.sh runpod|vast
 provider_keys = {
     key: secret_param(
         f"{key}-api-key", "unset", opts=pulumi.ResourceOptions(ignore_changes=["value"])
