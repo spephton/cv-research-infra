@@ -19,6 +19,10 @@ from sqlalchemy.engine import URL, Connection, make_url
 log = logging.getLogger(__name__)
 
 
+class MachinesWouldBeLostError(RuntimeError):
+    """SkyPilot has machines on record where it keeps its tables now."""
+
+
 def _quote(connection: Connection, name: str) -> str:
     return connection.dialect.identifier_preparer.quote(name)
 
@@ -26,6 +30,24 @@ def _quote(connection: Connection, name: str) -> str:
 def _literal(value: str) -> str:
     # Role passwords cannot be bound parameters in CREATE/ALTER ROLE.
     return "'" + value.replace("'", "''") + "'"
+
+
+def _refuse_if_machines_recorded(connection: Connection) -> None:
+    """Stop before SkyPilot is moved away from records of machines that still exist.
+
+    SkyPilot used to keep its tables in the platform's database. It starts empty in
+    its new one, which is harmless when it has no machines and loses track of rented
+    ones when it does. So the move waits until SkyPilot's old ``clusters`` table is empty.
+    """
+    if connection.execute(text("SELECT to_regclass('public.clusters')")).scalar() is None:
+        return
+    count = connection.execute(text("SELECT count(*) FROM public.clusters")).scalar_one()
+    if count:
+        raise MachinesWouldBeLostError(
+            f"SkyPilot has {count} machine(s) on record in the platform's database. Moving "
+            "it to a new, empty database now would lose track of them. Wait until no "
+            "jobs are running, then deploy again."
+        )
 
 
 def provision(admin_url: str | URL, target_url: str | URL) -> None:
@@ -59,6 +81,7 @@ def provision(admin_url: str | URL, target_url: str | URL) -> None:
             if not connection.execute(
                 text("SELECT 1 FROM pg_database WHERE datname = :name"), {"name": database}
             ).first():
+                _refuse_if_machines_recorded(connection)
                 # A managed Postgres admin is not a superuser: it must be a member
                 # of a role to make that role the owner of something.
                 connection.execute(text(f"GRANT {quoted_role} TO CURRENT_USER"))

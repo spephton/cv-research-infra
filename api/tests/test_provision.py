@@ -4,7 +4,7 @@ and wherever CVR_TEST_POSTGRES_URL is set."""
 import os
 
 import pytest
-from cvr_api.provision import provision
+from cvr_api.provision import MachinesWouldBeLostError, provision
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import OperationalError
@@ -42,6 +42,7 @@ def admin_url():
         with engine.connect() as connection:
             connection.execute(text(f"DROP DATABASE IF EXISTS {DATABASE} WITH (FORCE)"))
             connection.execute(text(f"DROP ROLE IF EXISTS {ROLE}"))
+            connection.execute(text("DROP TABLE IF EXISTS public.clusters"))
             connection.execute(text(f'GRANT CONNECT ON DATABASE "{url.database}" TO PUBLIC'))
         engine.dispose()
 
@@ -92,3 +93,39 @@ def test_it_refuses_to_reuse_the_platform_database_or_role(admin_url):
         provision(admin_url, admin_url.set(username=ROLE, password="x"))
     with pytest.raises(ValueError, match="must differ"):
         provision(admin_url, admin_url.set(database=DATABASE))
+
+
+def record_a_machine(admin_url):
+    engine = create_engine(admin_url)
+    with engine.begin() as connection:
+        connection.execute(text("CREATE TABLE clusters (name VARCHAR(64) PRIMARY KEY)"))
+        connection.execute(text("INSERT INTO clusters VALUES ('cvr-job-1')"))
+    engine.dispose()
+
+
+def test_it_refuses_to_move_skypilot_while_it_has_machines_on_record(admin_url):
+    record_a_machine(admin_url)
+
+    with pytest.raises(MachinesWouldBeLostError, match="1 machine"):
+        provision(admin_url, target(admin_url))
+
+    assert not connects(target(admin_url))
+
+
+def test_it_moves_skypilot_once_its_old_records_are_empty(admin_url):
+    record_a_machine(admin_url)
+    engine = create_engine(admin_url)
+    with engine.begin() as connection:
+        connection.execute(text("DELETE FROM clusters"))
+    engine.dispose()
+
+    provision(admin_url, target(admin_url))
+
+    assert connects(target(admin_url))
+
+
+def test_old_records_do_not_matter_once_skypilot_has_its_own_database(admin_url):
+    provision(admin_url, target(admin_url))
+    record_a_machine(admin_url)
+
+    provision(admin_url, target(admin_url))
