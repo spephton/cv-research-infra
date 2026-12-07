@@ -10,13 +10,13 @@ from sqlalchemy.pool import StaticPool
 
 
 def utcnow() -> dt.datetime:
-    return dt.datetime.now(dt.timezone.utc)
+    return dt.datetime.now(dt.UTC)
 
 
 def as_utc(value: dt.datetime | None) -> dt.datetime | None:
     """SQLite hands back naive datetimes; treat them as the UTC they were stored as."""
     if value is not None and value.tzinfo is None:
-        return value.replace(tzinfo=dt.timezone.utc)
+        return value.replace(tzinfo=dt.UTC)
     return value
 
 
@@ -120,7 +120,5 @@ def make_engine(url: str) -> Engine:
 
 
 def make_session_factory(engine: Engine) -> sessionmaker:
-    # v1 creates tables directly. Move to migrations before the schema first changes
-    # on a database that holds records worth keeping.
-    Base.metadata.create_all(engine)
+    # Tables come from migrations (see migrate.py), never from here.
     return sessionmaker(engine, expire_on_commit=False)

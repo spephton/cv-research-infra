@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from . import migrate
 from .auth import PAT_PREFIX, RUN_PREFIX, Authenticator, AuthError, Principal, hash_token, new_token
 from .config import Settings, get_settings
 from .db import AccessToken, Artifact, Job, as_utc, make_engine, make_session_factory, utcnow
@@ -138,6 +139,9 @@ def create_app(
 ) -> FastAPI:
     settings = settings or get_settings()
     engine = make_engine(settings.database_url)
+    if settings.auto_migrate:
+        migrate.upgrade(engine)
+    migrate.require_current(engine)
     sessions = make_session_factory(engine)
     orch = orchestrator or make_orchestrator(settings)
     artifacts = store or make_store(settings)
@@ -204,7 +208,7 @@ def create_app(
 
     @app.get("/healthz")
     def healthz() -> dict[str, str]:
-        return {"status": "ok"}
+        return {"status": "ok", "version": settings.version}
 
     @app.get("/v1/auth/config")
     def auth_config() -> dict[str, Any]:

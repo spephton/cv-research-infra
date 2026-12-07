@@ -71,6 +71,7 @@ def collector_wheel(tmp_path: Path) -> Path:
 def settings(tmp_path: Path, collector_wheel: Path) -> Settings:
     return Settings(
         database_url="sqlite:///:memory:",
+        auto_migrate=True,
         dev_token=DEV_TOKEN,
         run_reconciler=False,
         artifact_dir=tmp_path / "artifacts",
