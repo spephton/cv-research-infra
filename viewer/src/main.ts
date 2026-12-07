@@ -1,6 +1,6 @@
 import { Api, type JobDetail, type JobSummary, type JobsApi } from "./api";
 import { ensureToken, signOut } from "./auth";
-import type { SampleJob } from "./sample";
+import type { SampleApi } from "./sample";
 
 /** Sample mode (`pnpm dev:sample`) shows the jobs in sample/jobs.json and needs no API. */
 const SAMPLE = import.meta.env.VITE_SAMPLE === "1";
@@ -104,7 +104,7 @@ function detailPanel(api: JobsApi): HTMLElement | null {
   if (!job) return null;
   const ended = ["succeeded", "failed", "cancelled"].includes(job.state);
   const facts = job.host_facts?.nvidia_smi_gpus ?? job.host_facts?.platform;
-  const sample = (job as Partial<SampleJob>).sample;
+  const sample = SAMPLE ? (api as unknown as SampleApi).source(job.id) : null;
   return h(
     "section",
     { class: "detail" },

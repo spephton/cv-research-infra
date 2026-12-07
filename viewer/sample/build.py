@@ -1,4 +1,4 @@
-"""Build the viewer's sample jobs (viewer/src/sample/jobs.json) from the team's run records.
+"""Build the viewer's sample jobs (viewer/sample/jobs.json) from the team's run records.
 
 Run from the repo root, after `git fetch origin`:
 
@@ -26,7 +26,7 @@ import yaml
 
 REPO = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
-OUT = REPO / "viewer/src/sample/jobs.json"
+OUT = REPO / "viewer/sample/jobs.json"
 
 # Run records that are not on main are read from these commits.
 MINI_REF = "f4102d3532df93477eb4c4f7a4cc3f76b7f74d04"  # origin/Stephen/mini-replication
@@ -35,7 +35,7 @@ MINI_DIR = "runs/2026-12-07-runpod-mini-replication"
 VAST_DIR = "runs/2026-12-05-vast-initial"
 RUNPOD_DIR = "runs/2026-12-05-runpod-initial"
 
-UTC = dt.timezone.utc
+UTC = dt.UTC
 # Sample jobs that are still in flight are written relative to this moment; the
 # viewer shifts their times so they are always "just now".
 ANCHOR = dt.datetime(2026, 12, 7, 12, 30, tzinfo=UTC)
@@ -71,7 +71,7 @@ def extract(ref: str, path: str, into: Path) -> Path:
 
 
 def job_id(seed: str) -> str:
-    return "job-" + hashlib.sha1(seed.encode()).hexdigest()[:10]
+    return "job-" + hashlib.sha256(seed.encode()).hexdigest()[:10]
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -83,6 +83,13 @@ def tidy_log(text: str) -> str:
     """Keep only the final state of lines a progress meter rewrote."""
     lines = [line.split("\r")[-1] for line in text.splitlines()]
     return "\n".join(re.sub(r"^(Updating files: +\d+% \(\d+/\d+\))+", "", line) for line in lines)
+
+
+def majority(counts: dict[str, int]) -> str | None:
+    ranked = sorted(counts.items(), key=lambda item: item[1], reverse=True)
+    if not ranked or (len(ranked) > 1 and ranked[0][1] == ranked[1][1]):
+        return None
+    return ranked[0][0]
 
 
 def trace(parquet: Path, windows: list[dict[str, str]], meta: dict[str, str]) -> dict[str, Any]:
@@ -103,8 +110,8 @@ def trace(parquet: Path, windows: list[dict[str, str]], meta: dict[str, str]) ->
         "health": health,
         "started_at": iso(dt.datetime.fromtimestamp(start, UTC)),
         "samples": len(frame),
-        # The detector's majority call over its windows; None when nothing was scored.
-        "verdict": max(counts, key=lambda k: counts[k]) if counts else None,
+        # The call most windows got; None when nothing was scored or the top calls tie.
+        "verdict": majority(counts),
         "windows": [
             {
                 "t": round(float(w["window_start"]) - start, 1),
@@ -116,9 +123,12 @@ def trace(parquet: Path, windows: list[dict[str, str]], meta: dict[str, str]) ->
         "series": {
             "t": [round(float(v) - start, 1) for v in frame["timestamp_epoch"]],
             "gpu_util_pct": [int(v) for v in frame["gpu_utilization_pct"]],
+            "mem_util_pct": [int(v) for v in frame["mem_utilization_pct"]],
             "mem_used_mb": [int(v) for v in frame["mem_used_mb"]],
             "power_w": [round(float(v), 1) for v in frame["power_draw_w"]],
             "temp_c": [int(v) for v in frame["temperature_c"]],
+            "pcie_tx_mbps": [round(float(v), 2) for v in frame["pcie_tx_mbps"]],
+            "pcie_rx_mbps": [round(float(v), 2) for v in frame["pcie_rx_mbps"]],
         },
         "_end": float(frame["timestamp_epoch"].iloc[-1]),
         "_frame": frame,
@@ -228,9 +238,7 @@ def finished_job(
             if suffix == ".health.json":
                 files[f"output/{path.name}"] = path.read_text()
     stored.sort()
-    full_log = "\n".join(
-        part for part in (log, collector_lines([p for p, _ in stored])) if part
-    )
+    full_log = "\n".join(part for part in (log, collector_lines([p for p, _ in stored])) if part)
     stored.append(("logs/run.log", full_log.encode()))
     job["artifacts"] = [
         {"id": n, "path": p, "size": len(b), "sha256": hashlib.sha256(b).hexdigest()}
@@ -240,7 +248,13 @@ def finished_job(
 
 
 def entry(kind: str, note: str, job: dict, log: str = "", **more: Any) -> dict[str, Any]:
-    return {"source": {"kind": kind, "note": note}, "live": False, "detail": job, "logs": log, **more}
+    return {
+        "source": {"kind": kind, "note": note},
+        "live": False,
+        "detail": job,
+        "logs": log,
+        **more,
+    }
 
 
 def results(scorer: str, traces: list[dict]) -> dict[str, Any]:
@@ -282,7 +296,8 @@ def build() -> list[dict[str, Any]]:
         for p in sorted((folder / "results").glob("*.parquet"))
     ]
     log = "\n".join(
-        tidy_log((folder / "remote-logs" / name).read_text()) for name in ("nbody.log", "resnet.log")
+        tidy_log((folder / "remote-logs" / name).read_text())
+        for name in ("nbody.log", "resnet.log")
     )
     job, log, files = finished_job(
         "smoke-run",

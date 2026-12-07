@@ -6,35 +6,31 @@
 
 ## What is in it
 
-Each job carries a `sample` field saying where it came from, and the viewer shows that note on the job.
+Each job says where it came from, and the viewer shows that note on the job.
 
-| `sample.source` | Jobs | What is real |
+| Kind | Jobs | What is real |
 | --- | --- | --- |
-| `platform` | 7 | Everything. These are the jobs on the platform on 2026-12-07, as the API returned them. All failed or were cancelled at launch. |
-| `manual-run` | 7 | Traces, health verdicts, detector scores, file names, sizes, hashes and output, from runs teammates made by hand on RunPod and Vast.ai. The job record around them (id, events, declaration, some times) is reconstructed, because these runs did not go through the platform. |
-| `illustrative` | 5 | The state and the platform's own wording. The rest is invented, to show states no real job has reached: launching, running, the two "needs attention" warnings, and a command that exits with an error. |
+| `platform` | 7 | Everything. These are the jobs on the platform on 2026-12-07, as the API returned them, saved in `platform-jobs.json`. All failed or were cancelled at launch. |
+| `reconstructed` | 7 | Traces, health verdicts, detector scores, file names, sizes, hashes and output, from runs teammates made by hand on RunPod and Vast.ai. The job record around them (id, events, some times) is rebuilt, because these runs did not go through the platform. Each job's note says what was set by hand. |
+| `synthetic` | 5 | The state and the platform's own wording. The rest is made up, to show states no recorded job has been in: launching, running, the two "needs attention" warnings, and a job that ran past its time limit. Their owner is "sample", and their times follow the clock. |
 
 ## Results
 
-Jobs from manual runs also carry `results`: each trace's telemetry (about one sample a second) and the detector's verdict on each 30-second window. The types are in `../src/sample.ts`.
+Reconstructed jobs also carry `results`: each trace's telemetry (about one sample a second) and the detector's verdict on each 30-second window. The types are in `../src/sample.ts`.
 
 **The platform has nothing like `results` today.** A real job stores trace files, and scoring them is a separate step done by hand. The field is here so result views can be designed against real numbers. How the platform would produce it is an open question.
 
-The scores are smoke-scale and are not evidence about the paper's figures; see the run records below for the caveats.
+The scores are smoke-scale and are not evidence about the paper's figures; the run records below give the caveats.
 
 ## Rebuilding
 
-The inputs are the run records on two branches of this repo and the saved job records.
+From the repo root, after `git fetch origin`:
 
-    work=$(mktemp -d)
-    git archive origin/Stephen/mini-replication runs | tar -x -C "$work"
-    git archive origin/hannah-initial-gpu-run runs | tar -x -C "$work"
-    mkdir "$work/platform"
-    for id in $(uv run cvr list --json | python3 -c 'import json,sys; print(*[j["id"] for j in json.load(sys.stdin)])'); do
-      uv run cvr status "$id" --json > "$work/platform/$id.json"
-      uv run cvr logs "$id" > "$work/platform/$id.log"
-    done
-    uv run --with pandas --with pyarrow --with pyyaml \
-      python viewer/sample/build.py --runs "$work/runs" --platform "$work/platform"
+    uv run --with pandas --with pyarrow --with pyyaml python viewer/sample/build.py
 
-Sources: `runs/2026-12-07-runpod-mini-replication/` and `runs/2026-12-05-runpod-initial/` (Stephen), `runs/2026-12-05-vast-initial/` (Hannah).
+The script reads the run records from two pinned commits, so it gives the same output each time:
+
+- `runs/2026-12-07-runpod-mini-replication/` and `runs/2026-12-05-runpod-initial/` on `Stephen/mini-replication` (Stephen);
+- `runs/2026-12-05-vast-initial/` on `hannah-initial-gpu-run` (Hannah).
+
+To refresh the real platform jobs, replace `platform-jobs.json` with a list of the records from `cvr status <job> --json`.
