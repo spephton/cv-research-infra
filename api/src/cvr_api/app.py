@@ -238,7 +238,7 @@ def create_app(
         try:
             spec = validate_spec(
                 raw,
-                allowed_infra=settings.allowed_infra_set,
+                enabled_infra=settings.enabled_infra_set,
                 max_runtime_cap=settings.max_runtime_cap_seconds,
             )
         except SpecError as exc:

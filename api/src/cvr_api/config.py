@@ -24,9 +24,8 @@ class Settings(BaseSettings):
     # Which backend rents machines: "sky" (SkyPilot), or "local" (runs the job as a
     # subprocess on this machine, for development and tests; rents nothing).
     orchestrator: str = "local"
-    # The providers a job may name today. Not a fixed list: the deployment sets it in
-    # infra/__main__.py, and more providers (Azure first) are planned.
-    allowed_infra: str = "runpod,vast"
+    # Our intention is to support all platforms.
+    enabled_infra: str = "runpod,vast"
     launch_timeout_seconds: int = 20 * 60
     max_runtime_cap_seconds: int = 24 * 3600
     reconcile_interval_seconds: float = 10.0
@@ -52,8 +51,8 @@ class Settings(BaseSettings):
     viewer_dir: Path | None = None
 
     @property
-    def allowed_infra_set(self) -> set[str]:
-        return {s.strip().lower() for s in self.allowed_infra.split(",") if s.strip()}
+    def enabled_infra_set(self) -> set[str]:
+        return {s.strip().lower() for s in self.enabled_infra.split(",") if s.strip()}
 
     @property
     def cognito_issuer(self) -> str | None:

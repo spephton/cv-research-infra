@@ -4,22 +4,8 @@ FROM berkeleyskypilot/skypilot:0.14.3
 # disabled and every `infra: vast` job fails at launch. Asking for the extra at the
 # version already installed adds the SDK and leaves SkyPilot itself alone. The SDK is
 # pinned so that a rebuild gives the same image.
-#
-# The SDK's `vastai` package pins cryptography==49.0.0 exactly (every vastai release
-# pins one exact version, none of them the base image's 48.0.1), so cryptography moves
-# to 49. pyOpenSSL 26.2.0 in the base image caps cryptography below 49, so it is moved
-# to 26.5.1, which accepts 49 and changes nothing else.
-#
-# `pip check` still reports one conflict, on purpose: msal 1.35.1 caps cryptography
-# below 49. azure-cli pins that msal exactly, and clearing it means upgrading the Azure
-# CLI, which moves 23 installed packages. msal is used only by Azure, which is not in
-# CVR_ALLOWED_INFRA today. That list is only the providers enabled now, not the set the
-# platform will use, and Azure is planned: before enabling it, clear this conflict or
-# show that msal works with cryptography 49.
-#
-# No older Vast.ai SDK avoids the move (checked 2026-12-07): SDK 1.0 to 1.3 pin
-# cryptography 46.0.5, which breaks the RunPod SDK (it needs 48.0.1 or later), and the
-# 0.x SDKs lack the `client` attribute that SkyPilot reads when it sets up a machine.
+# The SDK pins cryptography 49, which the base image's pyOpenSSL rejects, so pyOpenSSL
+# is raised too. msal (Azure only) still caps cryptography below 49.
 RUN pip install --no-cache-dir "skypilot[vast]==0.14.3" "vastai-sdk==1.14.0" \
     "pyopenssl==26.5.1"
 # SkyPilot 0.14.3 with this SDK rents Vast.ai machines of any card in any region:
