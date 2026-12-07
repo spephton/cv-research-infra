@@ -103,6 +103,16 @@ def test_launch_passes_the_task_through_and_secrets_stay_secrets():
     assert config["secrets"] == {"CVR_RUN_TOKEN": "t"} and "CVR_RUN_TOKEN" not in config["envs"]
 
 
+def test_launch_asks_vast_for_a_machine_with_ssh():
+    # Without this the Vast.ai SDK (1.6.0 and later) sends no run type, Vast.ai starts
+    # the machine with no SSH server, and SkyPilot times out trying to connect
+    # (job-bfbb5f56c3, 2026-12-07).
+    sky = FakeSky()
+    SkyOrchestrator(sky).launch("c", TaskRequest("n", {"infra": "vast"}, {}, {}, None, "r"))
+    sent = sky.calls[0][1]
+    assert sent["config"]["vast"]["create_instance_kwargs"] == {"runtype": "ssh"}
+
+
 def test_teardown_cancels_a_launch_in_flight_and_exists_asks_the_provider():
     sky = FakeSky(request="RUNNING", cluster=None)
     orch = SkyOrchestrator(sky)

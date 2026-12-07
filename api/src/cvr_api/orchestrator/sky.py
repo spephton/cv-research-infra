@@ -5,7 +5,7 @@ Calls return a request ID at once; `sky.get` waits for the result, so this only
 waits on quick requests (status reads) and leaves slow ones (launch, down) running
 on the server, to be checked on the next poll.
 
-Written against skypilot 0.14.3. Not yet exercised against a rented machine.
+Written against skypilot 0.14.3. No job has yet run to completion on a rented machine.
 """
 
 from __future__ import annotations
@@ -33,6 +33,15 @@ _JOB_PHASE = {
 _REQUEST_IN_FLIGHT = ("PENDING", "WAITING", "RUNNING")
 # SkyPilot's error messages carry terminal colour codes.
 _ANSI = re.compile(r"\x1b\[[0-9;]*m")
+# Settings a provider needs that SkyPilot does not send by itself. They go into each
+# task as SkyPilot's `config`, and SkyPilot reads only the provider it launches on.
+#
+# vast: SkyPilot 0.14.3 does not tell Vast.ai how the machine is to be reached. The
+# Vast.ai SDK used to fill in "ssh"; from 1.6.0 it sends nothing, and Vast.ai then
+# runs the image as it is, with no SSH server and without the start-up command that
+# installs SkyPilot's key. The machine is rented and SkyPilot gives up after trying
+# to connect for ten minutes.
+_PROVIDER_CONFIG: dict[str, Any] = {"vast": {"create_instance_kwargs": {"runtype": "ssh"}}}
 
 
 def _name(value: Any) -> str:
@@ -85,6 +94,7 @@ class SkyOrchestrator:
             "secrets": task.secrets,
             "setup": task.setup,
             "run": task.run,
+            "config": _PROVIDER_CONFIG,
             **task.extra,
         }
         sky_task = self.sky.Task.from_yaml_config(config)
