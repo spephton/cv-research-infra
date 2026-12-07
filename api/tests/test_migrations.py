@@ -4,7 +4,10 @@ These run on SQLite always, and also on Postgres when CVR_TEST_POSTGRES_URL is s
 (CI sets it), because the deployment is Postgres and the two differ in their types.
 """
 
+import ast
 import os
+from collections import defaultdict
+from pathlib import Path
 
 import pytest
 from cvr_api import migrate
@@ -15,6 +18,25 @@ from sqlalchemy import inspect, text
 
 POSTGRES_URL = os.environ.get("CVR_TEST_POSTGRES_URL")
 IN_CI = bool(os.environ.get("CI"))
+VERSIONS = Path(migrate.__file__).parent / "migrations" / "versions"
+
+
+def read_migrations() -> list[tuple[str, str, str | None]]:
+    """(file name, revision, down_revision) of every migration file, read from its source.
+
+    Read directly rather than through Alembic, which keeps only one of two files that
+    claim the same revision.
+    """
+    found = []
+    for path in sorted(VERSIONS.glob("*.py")):
+        values = {}
+        for node in ast.parse(path.read_text()).body:
+            if isinstance(node, ast.Assign) and len(node.targets) == 1:
+                target = node.targets[0]
+                if isinstance(target, ast.Name) and target.id in ("revision", "down_revision"):
+                    values[target.id] = ast.literal_eval(node.value)
+        found.append((path.name, values.get("revision"), values.get("down_revision")))
+    return found
 
 
 def our_tables(engine) -> set[str]:
@@ -56,6 +78,31 @@ def engine(database_url):
     engine = make_engine(database_url)
     yield engine
     engine.dispose()
+
+
+def test_the_migrations_form_one_numbered_chain():
+    """Two branches that each add a migration both give it the next number.
+
+    Each passes CI alone; together Alembic refuses every command. Branch protection
+    makes the second branch take in the first before it merges, and this says why.
+    """
+    migrations = read_migrations()
+    claimed = defaultdict(list)
+    for name, revision, _ in migrations:
+        claimed[revision].append(name)
+    clashes = {revision: names for revision, names in claimed.items() if len(names) > 1}
+    assert not clashes, (
+        f"more than one migration has the same revision: {clashes}. "
+        "Renumber yours to follow the newest migration on main, in its file name, "
+        "`revision` and `down_revision`."
+    )
+
+    previous = None
+    for number, (name, revision, down_revision) in enumerate(migrations, start=1):
+        assert revision == f"{number:04d}", f"{name}: expected revision {number:04d}"
+        assert name.startswith(f"{revision}_"), f"{name}: file name must start {revision}_"
+        assert down_revision == previous, f"{name}: down_revision must be {previous!r}"
+        previous = revision
 
 
 def test_migrating_an_empty_database_gives_exactly_the_schema_the_models_describe(engine):
