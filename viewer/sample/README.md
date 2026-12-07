@@ -34,3 +34,17 @@ The script reads the run records from two pinned commits, so it gives the same o
 - `runs/2026-12-05-vast-initial/` on `hannah-initial-gpu-run` (Hannah).
 
 To refresh the real platform jobs, replace `platform-jobs.json` with a list of the records from `cvr status <job> --json`.
+
+## Opening it on a phone
+
+There are three ways, from quickest to most durable.
+
+**On the same network.** In `viewer/`, run `pnpm install` once, then:
+
+    pnpm phone:sample
+
+Vite prints a `Network:` address. Open it on a phone joined to the same Wi-Fi. Conference and guest Wi-Fi often block devices from reaching each other; joining the laptop to the phone's hotspot gets round that.
+
+**As files.** `pnpm build:sample` writes a self-contained site to `viewer/dist-sample/`. It needs no API and works from any folder of any static host.
+
+**As a link.** The `sample-viewer` workflow builds that site on every push to the `viewer-sample-jobs` branch. Publishing it to GitHub Pages needs a repo admin to switch Pages on once; the steps are at the top of `.github/workflows/sample-viewer.yml`. The site would be public, like this repo, and holds only what this folder holds.

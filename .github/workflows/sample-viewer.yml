@@ -1,0 +1,55 @@
+name: sample-viewer
+
+# Builds the viewer's sample mode as a static site, so the mock-up can be opened on a
+# phone. The site holds only what viewer/sample/ already holds in this public repo.
+#
+# The build always runs and keeps the site as a downloadable artifact. Publishing it
+# needs a repo admin, once: Settings > Pages > Source "GitHub Actions", then Settings >
+# Environments > github-pages > allow this branch. Until then the deploy job is skipped.
+on:
+  push:
+    branches: [viewer-sample-jobs]
+    paths: ["viewer/**", ".github/workflows/sample-viewer.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sample-viewer
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: viewer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: viewer/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: viewer/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:sample
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: viewer/dist-sample
+
+  deploy:
+    needs: build
+    if: github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
