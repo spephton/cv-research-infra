@@ -204,6 +204,15 @@ def create_app(
             raise HTTPException(404, f"no job {job_id}")
         return job
 
+    def is_admin(who: Principal) -> bool:
+        return who.kind == "user" and who.subject in settings.admin_set
+
+    def require_owner_or_admin(job: Job, who: Principal, action: str) -> None:
+        if job.owner != who.subject and not is_admin(who):
+            raise HTTPException(
+                403, f"{job.id} belongs to {job.owner}; only they or an admin can {action} it"
+            )
+
     # ---- public -------------------------------------------------------------
 
     @app.get("/healthz")
@@ -224,8 +233,8 @@ def create_app(
     # ---- people and agents --------------------------------------------------
 
     @app.get("/v1/me")
-    def me(who: User) -> dict[str, str]:
-        return {"user": who.subject, "via": who.via}
+    def me(who: User) -> dict[str, Any]:
+        return {"user": who.subject, "via": who.via, "admin": is_admin(who)}
 
     @app.post("/v1/jobs", status_code=201)
     def submit(body: SubmitBody, who: User, db: Db) -> dict[str, Any]:
@@ -289,9 +298,11 @@ def create_app(
     @app.post("/v1/jobs/{job_id}/cancel")
     def cancel_job(job_id: str, who: User, db: Db) -> dict[str, Any]:
         job = get_job(job_id, db)
+        require_owner_or_admin(job, who, "cancel")
         if job.state not in FINAL_STATES and not job.cancel_requested:
             job.cancel_requested = True
-            add_event(job, "cancel_requested", f"by {who.subject}")
+            as_admin = " (admin)" if job.owner != who.subject else ""
+            add_event(job, "cancel_requested", f"by {who.subject}{as_admin}")
         return job_detail(job, settings)
 
     @app.get("/v1/jobs/{job_id}/logs", response_class=PlainTextResponse)

@@ -395,6 +395,7 @@ def containers(args: dict) -> str:
         "CVR_COGNITO_CLIENT_ID": args["client"],
         "CVR_COGNITO_DOMAIN": args["signin_url"],
         "CVR_VERSION": RELEASE,
+        "CVR_ADMINS": config.get("admins") or "",
         "SKYPILOT_API_SERVER_ENDPOINT": "http://127.0.0.1:46580",
         # SkyPilot's client treats 127.0.0.1 on its "local" port (46580 by default) as a
         # server in this container, and then `sky.api_status` looks for the server's
