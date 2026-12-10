@@ -6,7 +6,10 @@ State lives in RDS Postgres and S3, so the containers are disposable.
 
     people, agents, GPU nodes --https--> CloudFront --> load balancer --> API --> SkyPilot
 
-CloudFront is there for HTTPS without needing a domain name. Sign-in is checked
+CloudFront gives HTTPS at its own *.cloudfront.net address. With cvr:domain set
+(from CVR_DOMAIN in infra/.env), it also answers at that name, with a certificate
+and DNS records in an existing Route 53 hosted zone, and that name becomes the
+public address. Sign-in is checked
 by the API itself (Cognito tokens, access tokens, run tokens), so the same check
 covers browsers, the command-line tool and collectors.
 
@@ -36,6 +39,15 @@ if caller.account_id != expected_account or not caller.arn.endswith(f":user/{exp
     raise RuntimeError("signed-in AWS identity is not the account and user this stack is for")
 region = aws.get_region().region
 tags = {"project": NAME}
+
+# Optional custom domain, e.g. staging.cv-infra.example.com. The hosted zone it lives
+# in (cvr:hostedZone, e.g. cv-infra.example.com) must already exist in this account:
+# it is looked up, not created, so destroying the stack never changes the domain's
+# delegation.
+DOMAIN = config.get("domain")
+HOSTED_ZONE = config.get("hostedZone")
+if DOMAIN and not HOSTED_ZONE:
+    raise RuntimeError("cvr:domain is set but cvr:hostedZone is not")
 
 # ---- network: two public subnets, no NAT gateway (it would cost more than the rest) --
 vpc = aws.ec2.Vpc(
@@ -262,6 +274,51 @@ listener = aws.lb.Listener(
     protocol="HTTP",
     default_actions=[{"type": "forward", "target_group_arn": targets.arn}],
 )
+# ---- custom domain: certificate and DNS in Route 53 (only when cvr:domain is set) -----
+viewer_certificate: dict = {"cloudfront_default_certificate": True}
+zone = None
+if DOMAIN:
+    zone = aws.route53.get_zone(name=HOSTED_ZONE, private_zone=False)
+    zone_name = zone.name.rstrip(".")
+    if not f".{DOMAIN}".endswith(f".{zone_name}"):
+        raise RuntimeError(f"cvr:domain {DOMAIN} is not inside the hosted zone {zone.name}")
+    # CloudFront only takes certificates from us-east-1, whatever region the stack is in.
+    # This provider is held to the same account as the default one.
+    us_east_1 = aws.Provider(
+        f"{NAME}-us-east-1",
+        region="us-east-1",
+        profile=pulumi.Config("aws").get("profile"),
+        allowed_account_ids=[expected_account],
+    )
+    certificate = aws.acm.Certificate(
+        NAME,
+        domain_name=DOMAIN,
+        validation_method="DNS",
+        tags=tags,
+        opts=pulumi.ResourceOptions(provider=us_east_1),
+    )
+    validation_option = certificate.domain_validation_options[0]
+    validation_record = aws.route53.Record(
+        f"{NAME}-cert-validation",
+        zone_id=zone.zone_id,
+        name=validation_option.resource_record_name,
+        type=validation_option.resource_record_type,
+        records=[validation_option.resource_record_value],
+        ttl=300,
+        allow_overwrite=True,
+    )
+    validated = aws.acm.CertificateValidation(
+        NAME,
+        certificate_arn=certificate.arn,
+        validation_record_fqdns=[validation_record.fqdn],
+        opts=pulumi.ResourceOptions(provider=us_east_1),
+    )
+    viewer_certificate = {
+        "acm_certificate_arn": validated.certificate_arn,
+        "ssl_support_method": "sni-only",
+        "minimum_protocol_version": "TLSv1.2_2021",
+    }
+
 # AWS-managed policies: never cache, and pass every header (including Authorization) through.
 CACHING_DISABLED = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad"
 ALL_VIEWER = "216adef6-5c7f-47e4-b989-5492eafa07d3"
@@ -269,6 +326,7 @@ cdn = aws.cloudfront.Distribution(
     NAME,
     enabled=True,
     comment="cvr research platform",
+    aliases=[DOMAIN] if DOMAIN else [],
     price_class="PriceClass_All",
     origins=[
         {
@@ -293,10 +351,25 @@ cdn = aws.cloudfront.Distribution(
         "compress": True,
     },
     restrictions={"geo_restriction": {"restriction_type": "none"}},
-    viewer_certificate={"cloudfront_default_certificate": True},
+    viewer_certificate=viewer_certificate,
     tags=tags,
 )
-public_url = cdn.domain_name.apply(lambda d: f"https://{d}")
+if zone:
+    aws.route53.Record(
+        NAME,
+        zone_id=zone.zone_id,
+        name=DOMAIN,
+        type="A",
+        aliases=[
+            {
+                "name": cdn.domain_name,
+                "zone_id": cdn.hosted_zone_id,
+                "evaluate_target_health": False,
+            }
+        ],
+    )
+cloudfront_url = cdn.domain_name.apply(lambda d: f"https://{d}")
+public_url = pulumi.Output.from_input(f"https://{DOMAIN}") if DOMAIN else cloudfront_url
 
 signin_client = aws.cognito.UserPoolClient(
     NAME,
@@ -306,7 +379,11 @@ signin_client = aws.cognito.UserPoolClient(
     allowed_oauth_flows=["code"],
     allowed_oauth_scopes=["openid"],
     supported_identity_providers=["COGNITO"],
-    callback_urls=[public_url.apply(lambda u: f"{u}/"), "http://localhost:8976/callback"],
+    # The CloudFront address keeps working beside a custom domain, so browsers on
+    # either can sign in, and runs launched before the switch can still report.
+    callback_urls=pulumi.Output.all(public_url, cloudfront_url).apply(
+        lambda urls: [*dict.fromkeys(f"{u}/" for u in urls), "http://localhost:8976/callback"]
+    ),
     # ADMIN_USER_PASSWORD lets someone holding AWS credentials get a token for smoke tests.
     explicit_auth_flows=[
         "ALLOW_USER_SRP_AUTH",
@@ -528,6 +605,7 @@ service = aws.ecs.Service(
 )
 
 pulumi.export("url", public_url)
+pulumi.export("cloudfront_url", cloudfront_url)
 pulumi.export("signin_url", signin_url)
 pulumi.export("user_pool_id", users.id)
 pulumi.export("user_pool_client_id", signin_client.id)

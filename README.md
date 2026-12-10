@@ -94,6 +94,8 @@ Write each migration so the previous release still works on the new schema: add 
 | `snapshot`, `snapshots` | Takes a database snapshot now, or lists the ones taken. |
 | `destroy`, `verify-zero` | Removes the stack and lists what is left. |
 
+The platform answers at its CloudFront address (`*.cloudfront.net`). To serve it at your own domain as well, set `CVR_DOMAIN` and `CVR_HOSTED_ZONE` in `infra/.env` (see `.env.example`). The hosted zone must already exist in Route 53 in the same account; the stack adds a certificate and the DNS records in it, and the domain becomes the address that `/healthz`, job links and GPU nodes use. The CloudFront address keeps working, so runs launched before the switch can still report. After the switch, sign in again with `cvr login --api-url https://<domain>`.
+
 Before deploying a release that changes a schema, `up` takes a snapshot of the database and waits for it. That means a release whose migration files differ from the live release's, or whose SkyPilot version differs, since SkyPilot migrates its own tables. `CVR_SNAPSHOT=always` or `=never` overrides this. The newest 5 are kept, and they outlive `destroy`.
 
 To go back to a snapshot, restore it to a new instance with `aws rds restore-db-instance-from-db-snapshot`, then point the two database addresses in the parameter store (`/cvr/database-url` and `/cvr/skypilot-db-uri`) at it and restart the service. This is manual and has not been rehearsed. It returns the platform's records and SkyPilot's to the same moment.
