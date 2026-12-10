@@ -34,6 +34,7 @@ done
 [ -n "$provider" ] || [ "$restart" = yes ] || usage
 
 env_file="$(cd "$(dirname "$0")/.." && pwd)/infra/.env"
+# shellcheck source=/dev/null  # infra/.env is per person and gitignored
 if [ -f "$env_file" ]; then set -a; . "$env_file"; set +a; fi
 : "${AWS_PROFILE:?set AWS_PROFILE, or fill in infra/.env}"
 : "${AWS_REGION:?set AWS_REGION, or fill in infra/.env}"

@@ -1,0 +1,32 @@
+# Weekly pull requests for outdated or vulnerable dependencies. Each ecosystem's
+# minor and patch updates come as one pull request, so they are cheap to review.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directories: ["/", "/infra"]
+    schedule: { interval: weekly }
+    groups:
+      minor-and-patch: { update-types: [minor, patch] }
+    ignore:
+      # SkyPilot is upgraded on purpose: the server image, the SDK in uv.lock and
+      # skypilot/patches must move together, and its own tables migrate (see README).
+      - dependency-name: skypilot
+      - dependency-name: vastai-sdk
+
+  - package-ecosystem: npm   # pnpm, from viewer/pnpm-lock.yaml
+    directory: /viewer
+    schedule: { interval: weekly }
+    groups:
+      minor-and-patch: { update-types: [minor, patch] }
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      actions: { patterns: ["*"] }
+
+  - package-ecosystem: docker
+    directories: ["/api", "/skypilot"]
+    schedule: { interval: weekly }
+    ignore:
+      - dependency-name: berkeleyskypilot/skypilot

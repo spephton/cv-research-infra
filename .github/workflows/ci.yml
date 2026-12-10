@@ -64,3 +64,49 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm build
+
+  # Known vulnerabilities in the locked dependencies. Not a required check, so a new
+  # advisory shows up here without blocking unrelated merges.
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.13"
+      - name: Python (platform)
+        run: |
+          uv export --frozen --all-packages --no-hashes --no-emit-workspace -q > /tmp/req.txt
+          uvx pip-audit --no-deps --disable-pip -r /tmp/req.txt
+      - name: Python (infra)
+        working-directory: infra
+        run: |
+          uv export --frozen --no-hashes --no-emit-project -q > /tmp/req-infra.txt
+          uvx pip-audit --no-deps --disable-pip -r /tmp/req-infra.txt
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: viewer/package.json
+      - name: Viewer
+        working-directory: viewer
+        run: pnpm audit
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Warnings and errors only: the notes it gives are about backticks in AWS
+      # --query strings, which are JMESPath, not shell.
+      - run: shellcheck --version && git ls-files '*.sh' | xargs shellcheck -S warning
+
+  # Builds the deployment's images, as `infra/cvr-infra.sh up` would. The SkyPilot
+  # image's build runs check_vast_launch.py, so this catches a SkyPilot or Vast SDK
+  # change that undoes skypilot/patches before anything is deployed.
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: API image
+        run: docker buildx build --load -f api/Dockerfile -t cvr-api:ci .
+      - name: SkyPilot image
+        run: docker buildx build --load -t cvr-skypilot:ci skypilot
