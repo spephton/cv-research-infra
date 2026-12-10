@@ -63,6 +63,15 @@ select_stack() {
   pulumi config set --path 'aws:allowedAccountIds[0]' "$CVR_AWS_ACCOUNT_ID"
   pulumi config set cvr:accountId "$CVR_AWS_ACCOUNT_ID"
   pulumi config set cvr:iamUser "$CVR_AWS_USER"
+  # Optional custom domain, served from an existing Route 53 hosted zone.
+  if [ -n "${CVR_DOMAIN:-}" ]; then
+    : "${CVR_HOSTED_ZONE:?CVR_DOMAIN is set, so CVR_HOSTED_ZONE must be too}"
+    pulumi config set cvr:domain "$CVR_DOMAIN"
+    pulumi config set cvr:hostedZone "$CVR_HOSTED_ZONE"
+  else
+    pulumi config rm cvr:domain 2>/dev/null || true
+    pulumi config rm cvr:hostedZone 2>/dev/null || true
+  fi
 }
 
 # The commit being deployed. Uncommitted changes get a tag of their own, so an
