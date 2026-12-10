@@ -63,6 +63,7 @@ select_stack() {
   pulumi config set --path 'aws:allowedAccountIds[0]' "$CVR_AWS_ACCOUNT_ID"
   pulumi config set cvr:accountId "$CVR_AWS_ACCOUNT_ID"
   pulumi config set cvr:iamUser "$CVR_AWS_USER"
+  pulumi config set cvr:admins "${CVR_ADMINS:-}"
 }
 
 # The commit being deployed. Uncommitted changes get a tag of their own, so an

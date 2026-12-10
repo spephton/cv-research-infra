@@ -46,6 +46,9 @@ class Settings(BaseSettings):
         None  # hosted sign-in page, e.g. https://x.auth.<region>.amazoncognito.com
     )
     dev_token: str | None = None  # local development only
+    # Usernames, comma-separated, that may act on anyone's jobs (for now: cancel them).
+    # Everyone else may act only on their own. Anyone signed in may still read every job.
+    admins: str = ""
 
     collector_wheel: Path | None = None
     viewer_dir: Path | None = None
@@ -53,6 +56,10 @@ class Settings(BaseSettings):
     @property
     def enabled_infra_set(self) -> set[str]:
         return {s.strip().lower() for s in self.enabled_infra.split(",") if s.strip()}
+
+    @property
+    def admin_set(self) -> set[str]:
+        return {s.strip() for s in self.admins.split(",") if s.strip()}
 
     @property
     def cognito_issuer(self) -> str | None:

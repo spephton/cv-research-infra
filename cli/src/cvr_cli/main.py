@@ -165,7 +165,9 @@ def whoami(as_json: JsonFlag = False) -> None:
     """Show who the platform thinks you are."""
     api = Api()
     who = api.get("/v1/me")
-    emit({**who, "api_url": api.url}, as_json, f"{who['user']} (via {who['via']}) at {api.url}")
+    role = ", admin" if who.get("admin") else ""
+    text = f"{who['user']} (via {who['via']}{role}) at {api.url}"
+    emit({**who, "api_url": api.url}, as_json, text)
 
 
 @app.command()

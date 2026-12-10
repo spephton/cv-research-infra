@@ -50,6 +50,8 @@ A platform for running compute-verification research jobs on rented GPUs. You de
     uv run cvr logs <job id>
     uv run cvr download <job id>
 
+Anyone signed in can see every job, but only the job's owner can cancel it. Admins, listed in `CVR_ADMINS` (set in `infra/.env` for the deployment), can cancel anyone's. `cvr whoami` and `/v1/me` say whether you are one.
+
 For agents and headless machines, make an access token with `cvr token create <name>` and set `CVR_API_URL` and `CVR_TOKEN`.
 
 ### Developing

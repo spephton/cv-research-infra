@@ -55,7 +55,11 @@ def test_requests_without_a_valid_sign_in_get_nothing(client, header):
 def test_access_tokens_work_until_revoked_and_cannot_mint_more(client):
     made = client.post("/v1/tokens", json={"name": "agent"}, headers=AUTH).json()
     pat = {"Authorization": f"Bearer {made['token']}"}
-    assert client.get("/v1/me", headers=pat).json() == {"user": "dev", "via": "token"}
+    assert client.get("/v1/me", headers=pat).json() == {
+        "user": "dev",
+        "via": "token",
+        "admin": False,
+    }
     assert client.post("/v1/tokens", json={"name": "more"}, headers=pat).status_code == 403
     listed = client.get("/v1/tokens", headers=AUTH).json()["tokens"]
     assert [t["name"] for t in listed] == ["agent"] and "token" not in listed[0]
