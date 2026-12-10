@@ -12,7 +12,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from . import migrate
@@ -204,6 +204,21 @@ def create_app(
             raise HTTPException(404, f"no job {job_id}")
         return job
 
+    def refuse_over_active_limits(who: Principal, db: Session) -> None:
+        active = select(func.count()).select_from(Job).where(Job.state.not_in(FINAL_STATES))
+        per_user = settings.max_active_jobs_per_user
+        if per_user and db.scalar(active.where(Job.owner == who.subject)) >= per_user:
+            raise HTTPException(
+                429,
+                f"you already have {per_user} active jobs, the most allowed at once; "
+                "wait for one to end or cancel one",
+            )
+        total = settings.max_active_jobs
+        if total and db.scalar(active) >= total:
+            raise HTTPException(
+                429, f"the platform already has {total} active jobs, the most allowed at once"
+            )
+
     # ---- public -------------------------------------------------------------
 
     @app.get("/healthz")
@@ -243,6 +258,7 @@ def create_app(
             )
         except SpecError as exc:
             raise HTTPException(422, str(exc)) from exc
+        refuse_over_active_limits(who, db)
 
         job_id = "job-" + secrets.token_hex(5)
         run_token = new_token(RUN_PREFIX)

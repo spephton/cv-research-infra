@@ -28,6 +28,11 @@ class Settings(BaseSettings):
     enabled_infra: str = "runpod,vast"
     launch_timeout_seconds: int = 20 * 60
     max_runtime_cap_seconds: int = 24 * 3600
+    # Spend limits: how many jobs may hold a machine at once, per person and in all.
+    # A job counts until its machine is confirmed gone, tearing down included. 0 means
+    # no limit.
+    max_active_jobs_per_user: int = 3
+    max_active_jobs: int = 10
     reconcile_interval_seconds: float = 10.0
     run_reconciler: bool = True
     sky_autodown_minutes: int = 0

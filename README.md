@@ -39,6 +39,8 @@ A platform for running compute-verification research jobs on rented GPUs. You de
     collect:
       output_dir: cvr-output   # every file here is stored when the run ends
 
+A person may have at most 3 jobs holding a machine at once, and the platform 10 in all; a submission over either limit is refused. A job counts until its machine is confirmed gone. `CVR_MAX_ACTIVE_JOBS_PER_USER` and `CVR_MAX_ACTIVE_JOBS` change the limits, and 0 turns one off.
+
 `resources`, `envs`, `setup` and `run` mean what they mean in SkyPilot. Fields the platform controls itself, such as autostop and recovery, are refused. The full list is in [api/src/cvr_api/spec.py](api/src/cvr_api/spec.py).
 
 ### Using it
