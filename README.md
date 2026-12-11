@@ -8,6 +8,8 @@ The project has two parts.
 
 **A platform for running compute-verification experiments on rented GPUs.** You describe a job in a YAML file and submit it with one command. The platform rents a GPU from a provider such as RunPod or Vast.ai, runs the job, stores what it produced and destroys the machine. It keeps a record of every job, and its viewer shows machines that may still be billing.
 
+**[See a demo of the viewer](https://spephton.github.io/cv-research-infra/).** It shows sample jobs, not the live platform, and needs no sign-in.
+
 **A record of runs.** [runs/](runs/) holds each experiment the team has run on rented hardware, with its traces, logs, cost and what was and was not verified. So far these replicate Robi's pipeline on RunPod, which his notes list as untested.
 
 | Folder | What it is |
