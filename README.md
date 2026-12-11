@@ -1,20 +1,14 @@
 # cv-research-infra
 
-The team's research infrastructure, building on Robi Rahman's GPU-monitoring work.
+Research infrastructure for compute verification: checking what a GPU is being used for from the outside. It builds on Robi Rahman's [GPU-monitoring](https://github.com/robirahman/GPU-monitoring) work, which detects hidden ML training from GPU telemetry.
 
-## Setup
+## What the project does
 
-    git clone https://github.com/spephton/cv-research-infra.git
-    cd cv-research-infra
-    scripts/setup.sh /path/to/your/GPU-monitoring
+The project has two parts.
 
-The script clones the team notebook (the private `spephton/cv-research-notebook` repo; ask spephton for access) into `notebook/` and links your clone of Robi's repo as `GPU-monitoring`. Both are gitignored here. If you don't have a clone of Robi's repo yet, the script prints the command to make one.
+**A platform for running compute-verification experiments on rented GPUs.** You describe a job in a YAML file and submit it with one command. The platform rents a GPU from a provider such as RunPod or Vast.ai, runs the job, stores what it produced and destroys the machine. It keeps a record of every job, and its viewer shows machines that may still be billing.
 
-Open `notebook/` in Obsidian with **Open folder as vault**.
-
-## The research platform
-
-A platform for running compute-verification research jobs on rented GPUs. You describe a job in a YAML file and submit it with one command. The platform rents a GPU, runs the job, stores what it produced and destroys the machine.
+**A record of runs.** [runs/](runs/) holds each experiment the team has run on rented hardware, with its traces, logs, cost and what was and was not verified. So far these replicate Robi's pipeline on RunPod, which his notes list as untested.
 
 | Folder | What it is |
 | --- | --- |
@@ -25,6 +19,35 @@ A platform for running compute-verification research jobs on rented GPUs. You de
 | `skypilot/` | The container that runs SkyPilot's API server inside the deployment. |
 | `infra/` | Pulumi program for the AWS deployment. |
 | `examples/` | Job declarations. |
+| `runs/` | Records of experiments run on rented GPUs. |
+
+Robi's repo and the team's notebook are separate checkouts that sit beside this one; see [Setup](#setup).
+
+## Why it matters for AI safety
+
+Proposals to govern AI through compute, such as limits on training runs above a threshold, depend on someone being able to verify what regulated chips are doing. Knowing where the chips are is not enough.
+
+Robi's work tests one way to do that. It classifies a workload as ML training or something else from NVML telemetry: power draw, temperature, utilisation, memory use and similar counters that every NVIDIA GPU already exposes. These counters reveal nothing about model weights, data or code, so a monitor built on them avoids the main objection to inspecting a cloud customer's workload. His paper also tests whether an operator can disguise training to evade the monitor.
+
+This project asks what it takes to run that kind of verification, and research on it, at scale on hardware anyone can rent:
+
+- **Which platforms expose the telemetry?** The method is only useful where the counters can be read. Each provider and each GPU model has to be checked.
+- **Do the results hold on fresh hardware?** A detector trained on one set of machines has to work on others.
+- **Can experiments be cheap and repeatable?** Research on evasion needs many short runs across many GPU models. Renting by hand is slow and can leave machines billing; the platform makes a run one command and destroys the machine when the job ends or its time limit passes.
+
+The project shares a limit with Robi's work. A deployed monitor also needs hardware support that cannot be built on rented machines: a tamper-resistant path for reading the counters and an authenticated channel for sending them. Without those, an operator with root can forge the telemetry. Everything here assumes honest telemetry.
+
+## How to run it
+
+### Setup
+
+    git clone https://github.com/spephton/cv-research-infra.git
+    cd cv-research-infra
+    scripts/setup.sh /path/to/your/GPU-monitoring
+
+The script clones the team notebook (the private `spephton/cv-research-notebook` repo; ask spephton for access) into `notebook/` and links your clone of Robi's repo as `GPU-monitoring`. Both are gitignored here. If you don't have a clone of Robi's repo yet, the script prints the command to make one.
+
+Open `notebook/` in Obsidian with **Open folder as vault**.
 
 ### A job declaration
 
@@ -41,7 +64,9 @@ A platform for running compute-verification research jobs on rented GPUs. You de
 
 `resources`, `envs`, `setup` and `run` mean what they mean in SkyPilot. Fields the platform controls itself, such as autostop and recovery, are refused. The full list is in [api/src/cvr_api/spec.py](api/src/cvr_api/spec.py).
 
-### Using it
+Set `disk_size` under `resources`. SkyPilot rents a 256 GB disk unless told otherwise, and the disk is billed for as long as the machine exists. [examples/hello-vast.yaml](examples/hello-vast.yaml) shows this.
+
+### Submit a job
 
     uv sync
     uv run cvr login --api-url https://<deployment address>   # opens the browser
@@ -51,6 +76,12 @@ A platform for running compute-verification research jobs on rented GPUs. You de
     uv run cvr download <job id>
 
 For agents and headless machines, make an access token with `cvr token create <name>` and set `CVR_API_URL` and `CVR_TOKEN`.
+
+Submitting a job rents a machine and costs money. The `hello` examples cost a few cents each.
+
+### Re-score a recorded run
+
+Each folder under [runs/](runs/) has a README that ends with the commands to reproduce its results from the stored traces. This needs no GPU.
 
 ### Developing
 
@@ -99,6 +130,39 @@ Before deploying a release that changes a schema, `up` takes a snapshot of the d
 To go back to a snapshot, restore it to a new instance with `aws rds restore-db-instance-from-db-snapshot`, then point the two database addresses in the parameter store (`/cvr/database-url` and `/cvr/skypilot-db-uri`) at it and restart the service. This is manual and has not been rehearsed. It returns the platform's records and SkyPilot's to the same moment.
 
 If a new release never becomes healthy, including because its migration failed, ECS abandons it and restores the previous one, and `up` fails. A deploy stops the old task before starting the new one, so the API is down for a minute or two, and a job that is still launching at that moment may lose its launch (not yet tested).
+
+## Key findings
+
+The runs below are at smoke scale: a few short traces per machine. They show that the pipeline works on a platform. They are not evidence about the accuracy figures in Robi's paper.
+
+### RunPod, one A100 (2026-12-05)
+
+The full record is [runs/2026-12-05-runpod-initial/](runs/2026-12-05-runpod-initial/README.md).
+
+- **RunPod Community cloud exposes the NVML telemetry the pipeline needs.** The launcher wrote 15 metric columns at 1 Hz.
+- **The paper's saved detector labelled both traces correctly.**
+
+  | Trace | 30 s windows | Detector verdict |
+  | --- | --- | --- |
+  | ResNet training on CIFAR-10 | 3 | 3 of 3 `ml_training` |
+  | N-body simulation | 11 | 11 of 11 `other` |
+
+- **DCGM profiling fields are blocked.** DCGM's basic fields work, but watching the profiling fields fails with error -29, as Robi's notes record for Vast.ai. Secure cloud was not tested.
+- **Robi's pinned environment installs unchanged**, in 91 seconds.
+- **The whole run took 17 minutes of pod time and cost about $0.40.**
+
+### The platform
+
+- **Vast.ai works through the platform once SkyPilot's offer search is patched.** Unpatched, SkyPilot rented machines other than the one asked for; the fix is [skypilot/patches/vast-offer-search.patch](skypilot/patches/vast-offer-search.patch).
+- **Disk size drives the idle cost of a Vast.ai machine**: about $0.19 an hour at SkyPilot's default 256 GB, against $0.014 at 50 GB.
+- **SkyPilot's Vast.ai catalogue lists only machines with 32 CPUs and 64 GB of memory**, so the cheapest hosts cannot be requested.
+
+### Not yet on `main`
+
+Two more runs are recorded on branches and have not been merged.
+
+- **Vast.ai, one A100** (branch `hannah-initial-gpu-run`): the same two workloads as the RunPod run. NVML was readable and both traces were labelled correctly.
+- **Five GPU models on RunPod** (branch `Stephen/mini-replication`): 13 traces of about 60 seconds on each of an A100, RTX 3090, RTX 4090, RTX 5090 and L40S. On honest workloads the saved detector was right in 89 of 104 windows. It was right on every window on the A100, and missed the training trace on the L40S and most of it on the RTX 3090. It flagged 31 of 81 windows from six evasion strategies, but the saved detector was not trained on evasion runs, so that figure cannot be compared with the paper's. The run's README lists the other caveats.
 
 ## Working with agents
 
