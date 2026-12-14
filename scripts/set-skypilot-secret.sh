@@ -39,10 +39,10 @@ if [ -f "$env_file" ]; then set -a; . "$env_file"; set +a; fi
 : "${AWS_REGION:?set AWS_REGION, or fill in infra/.env}"
 export AWS_PROFILE AWS_REGION AWS_DEFAULT_REGION="$AWS_REGION"
 
-have="$(aws sts get-caller-identity --query Arn --output text)" || die "not signed in to AWS"
-if [ -n "${CVR_AWS_ACCOUNT_ID:-}" ] && [ -n "${CVR_AWS_USER:-}" ]; then
-  want="arn:aws:iam::${CVR_AWS_ACCOUNT_ID}:user/${CVR_AWS_USER}"
-  [ "$have" = "$want" ] || die "signed in as a different identity than infra/.env allows; refusing"
+have="$(aws sts get-caller-identity --query Arn --output text)" ||
+  die "not signed in to AWS (for an SSO profile: aws sso login --profile $AWS_PROFILE)"
+if [ -n "${CVR_AWS_ARN:-}" ]; then
+  [ "$have" = "$CVR_AWS_ARN" ] || die "signed in as a different identity than infra/.env allows; refusing"
 fi
 
 store_key() {
