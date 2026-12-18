@@ -27,13 +27,13 @@ REPO_ROOT = ".."
 # images and is what /healthz reports.
 RELEASE = config.require("release")
 
-# ---- guard: only ever touch the intended account, as the intended user ----------
+# ---- guard: only ever touch the intended account, as the intended identity ------
 # cvr-infra.sh checks this too, and aws:allowedAccountIds makes the provider itself refuse.
 expected_account = config.require("accountId")
-expected_user = config.require("iamUser")
+expected_arn = config.require("callerArn")
 caller = aws.get_caller_identity()
-if caller.account_id != expected_account or not caller.arn.endswith(f":user/{expected_user}"):
-    raise RuntimeError("signed-in AWS identity is not the account and user this stack is for")
+if caller.account_id != expected_account or caller.arn != expected_arn:
+    raise RuntimeError("signed-in AWS identity is not the account and ARN this stack is for")
 region = aws.get_region().region
 tags = {"project": NAME}
 

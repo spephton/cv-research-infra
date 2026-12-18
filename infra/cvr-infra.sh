@@ -16,7 +16,7 @@
 # CVR_SNAPSHOT_KEEP (default 5) is how many of these snapshots are kept.
 #
 # Refuses to do anything unless the signed-in AWS identity is exactly the account
-# and IAM user named in infra/.env (see .env.example). Pulumi state goes to an S3
+# and ARN named in infra/.env (see .env.example). Pulumi state goes to an S3
 # bucket in that account, encrypted with a KMS key; neither is part of the stack.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -25,12 +25,12 @@ die() { echo "error: $*" >&2; exit 1; }
 
 [ -f .env ] || die "infra/.env is missing; copy .env.example and fill it in"
 set -a; . ./.env; set +a
-: "${CVR_AWS_ACCOUNT_ID:?}" "${CVR_AWS_USER:?}" "${AWS_PROFILE:?}" "${AWS_REGION:?}"
+: "${CVR_AWS_ACCOUNT_ID:?}" "${CVR_AWS_ARN:?}" "${AWS_PROFILE:?}" "${AWS_REGION:?}"
 export AWS_PROFILE AWS_REGION AWS_DEFAULT_REGION="$AWS_REGION"
 
-want="arn:aws:iam::${CVR_AWS_ACCOUNT_ID}:user/${CVR_AWS_USER}"
-have="$(aws sts get-caller-identity --query Arn --output text)" || die "not signed in to AWS"
-[ "$have" = "$want" ] || die "signed in as a different identity than infra/.env allows; refusing"
+have="$(aws sts get-caller-identity --query Arn --output text)" ||
+  die "not signed in to AWS (for an SSO profile: aws sso login --profile $AWS_PROFILE)"
+[ "$have" = "$CVR_AWS_ARN" ] || die "signed in as a different identity than infra/.env allows; refusing"
 
 STACK="${CVR_STACK:-dev}"
 STATE_BUCKET="cvr-pulumi-state-${CVR_AWS_ACCOUNT_ID}-${AWS_REGION}"
@@ -62,7 +62,7 @@ select_stack() {
   pulumi config set aws:profile "$AWS_PROFILE"
   pulumi config set --path 'aws:allowedAccountIds[0]' "$CVR_AWS_ACCOUNT_ID"
   pulumi config set cvr:accountId "$CVR_AWS_ACCOUNT_ID"
-  pulumi config set cvr:iamUser "$CVR_AWS_USER"
+  pulumi config set cvr:callerArn "$CVR_AWS_ARN"
 }
 
 # The commit being deployed. Uncommitted changes get a tag of their own, so an
